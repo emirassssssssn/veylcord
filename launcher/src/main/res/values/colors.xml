@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0B1F24</color>
-    <color name="surface">#142C32</color>
-    <color name="surface_pressed">#1E3B42</color>
-    <color name="accent">#FF5A36</color>
-    <color name="accent_light">#FFBE9C</color>
-    <color name="on_accent">#0B1F24</color>
-    <color name="text">#F3EEE6</color>
-    <color name="text_dim">#A9B8BA</color>
+    <!-- Surfaces, from the back to the front. There are no shadows: what is closer to the user is lighter. -->
+    <color name="matte_black">#0D0D0F</color>
+    <color name="black">#000000</color>
+    <color name="anthracite">#161618</color>
+    <color name="graphite">#232327</color>
+    <color name="line">#29292E</color>
+
+    <!-- The accent is only for what the user can do next, and for what is new or in progress. -->
+    <color name="lavender">#B9ACDC</color>
+    <color name="lavender_deep">#3B3549</color>
+    <color name="on_lavender">#15121D</color>
+
+    <color name="text">#F3F0EB</color>
+    <color name="text_dim">#A3A1AA</color>
+    <color name="text_faint">#82808A</color>
+
+    <color name="good">#93C2A0</color>
+    <color name="warning">#DDB974</color>
+    <color name="bad">#E8928A</color>
+    <color name="info">#93B4D8</color>
+
+    <!-- The mark's own colors, as in assets/Veylcord_ikon2x.png. Only the mark uses them. -->
+    <color name="blade_1">#FF5A36</color>
+    <color name="blade_2">#FF8860</color>
+    <color name="blade_3">#FFBE9C</color>
+    <color name="blade_4">#F3EEE6</color>
+    <color name="icon_background">#0B1F24</color>
 </resources>

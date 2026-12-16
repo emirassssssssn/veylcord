@@ -15,6 +15,12 @@ internal class TestServer : AutoCloseable {
     val pages = mutableMapOf<String, Page>()
     val requests = mutableListOf<Request>()
 
+    /** The paths of requests that only ask for the size. They aren't in [requests], and never break. */
+    val probes = mutableListOf<String>()
+
+    /** Whether the answers say how large a file is. */
+    var tellsSize = true
+
     /** How many bytes the next answers send before the connection breaks. */
     val breakAfter = ArrayDeque<Int>()
 
@@ -23,13 +29,15 @@ internal class TestServer : AutoCloseable {
         start()
     }
     val address = "http://127.0.0.1:${server.address.port}"
-    val open: Opener = { URL(it).openConnection() as HttpURLConnection }
+    val open = Opener { URL(it).openConnection() as HttpURLConnection }
 
     private fun answer(exchange: HttpExchange) {
         val range = exchange.requestHeaders.getFirst("Range")
-        requests += Request(exchange.requestURI.path, range)
+        val isProbe = range == "bytes=0-0"
+        if (isProbe) probes += exchange.requestURI.path else requests += Request(exchange.requestURI.path, range)
         val page = pages[exchange.requestURI.path]
-        val start = range?.takeIf { page?.supportsRange == true }?.removePrefix("bytes=")?.removeSuffix("-")?.toInt()
+        val start = range?.takeIf { page?.supportsRange == true && tellsSize }
+            ?.removePrefix("bytes=")?.substringBefore('-')?.toInt()
         val size = page?.bytes?.size ?: 0
         when {
             page == null -> exchange.sendResponseHeaders(404, -1)
@@ -41,10 +49,12 @@ internal class TestServer : AutoCloseable {
             }
 
             else -> {
-                val rest = page.bytes.copyOfRange(start ?: 0, size)
-                if (start != null) exchange.responseHeaders["Content-Range"] = listOf("bytes $start-${size - 1}/$size")
-                exchange.sendResponseHeaders(if (start != null) 206 else 200, rest.size.toLong())
-                val sent = breakAfter.removeFirstOrNull()
+                val end = if (isProbe && start != null) 1 else size
+                val rest = page.bytes.copyOfRange(start ?: 0, end)
+                if (start != null) exchange.responseHeaders["Content-Range"] = listOf("bytes $start-${end - 1}/$size")
+                // 0 stands for an answer in pieces, without a size.
+                exchange.sendResponseHeaders(if (start != null) 206 else 200, if (tellsSize) rest.size.toLong() else 0)
+                val sent = if (isProbe) null else breakAfter.removeFirstOrNull()
                 exchange.responseBody.write(rest, 0, sent?.coerceAtMost(rest.size) ?: rest.size)
                 exchange.responseBody.flush()
             }

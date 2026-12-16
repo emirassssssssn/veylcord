@@ -100,7 +100,7 @@ class PatchTest {
             }
         }
         val parts = Parts(testParts.module, changed, testParts.publicKey)
-        val failure = assertFailsWith<ProblemException> { patch(small(), parts, key, arm64, directory("modded")) {} }
+        val failure = assertFailsWith<ProblemException> { patch(small(), parts, key, arm64, directory("modded")) { _, _ -> } }
         assertEquals(Problem.PATCH_FAILED, failure.problem)
         assertContains(failure.message!!, "hash mismatch for discord-patches.jar")
         assertEquals(emptyList(), directory("modded").list()!!.toList())
@@ -108,19 +108,23 @@ class PatchTest {
 
     @Test
     fun `a small app becomes Veylcord`() {
-        val progress = mutableListOf<Float>()
+        val progress = mutableListOf<Pair<Int, Int>>()
         val original = small()
-        val modded = patch(original, testParts, key, arm64, directory("modded"), progress::add)
+        val modded = patch(original, testParts, key, arm64, directory("modded")) { done, all -> progress += done to all }
         assertModded(original, modded)
-        assertEquals(progress.sorted(), progress)
-        assertTrue(progress.isNotEmpty() && progress.all { it in 0f..1f })
+        // One after the other, with the same number of them all the time. The engine leaves out those with nothing to do.
+        val steps = progress.map { it.first }
+        val all = progress.map { it.second }.distinct().single()
+        assertEquals(steps.sorted().distinct(), steps)
+        assertTrue(steps.size > all / 2, "$steps")
+        assertEquals(all - 1, steps.last())
     }
 
     @Test
     fun `an update is signed like the first time`() {
-        patch(small(), testParts, key, arm64, directory("first")) {}
+        patch(small(), testParts, key, arm64, directory("first")) { _, _ -> }
         val certificate = key.certificate()
-        val again = patch(small("again"), testParts, SigningKey(File(root, "key")), arm64, directory("second")) {}
+        val again = patch(small("again"), testParts, SigningKey(File(root, "key")), arm64, directory("second")) { _, _ -> }
         assertEquals(setOf(certificate), verifiedSigners(again.first()))
         assertNotEquals(signer.certificate, certificate)
     }
@@ -137,7 +141,7 @@ class PatchTest {
     @Test
     fun `another Discord version fails`() {
         val old = listOf(testApk(File(directory("old"), "base.apk"), signer, versionCode = 351000))
-        val failure = assertFailsWith<ProblemException> { patch(old, testParts, key, arm64, directory("modded")) {} }
+        val failure = assertFailsWith<ProblemException> { patch(old, testParts, key, arm64, directory("modded")) { _, _ -> } }
         assertEquals(Problem.PATCH_FAILED, failure.problem)
     }
 
@@ -156,6 +160,6 @@ class PatchTest {
         val original = DiscordDownload(File(downloads!!, "discord")).get(testParts.discord, arm64) {}
         assertEquals(4, original.size)
         assertEquals(original, checkedApks(original, testParts.discord))
-        assertModded(original, patch(original, testParts, key, arm64, directory("modded")) {})
+        assertModded(original, patch(original, testParts, key, arm64, directory("modded")) { _, _ -> })
     }
 }

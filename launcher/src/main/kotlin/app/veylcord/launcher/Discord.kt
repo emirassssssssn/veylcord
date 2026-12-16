@@ -1,7 +1,9 @@
 package app.veylcord.launcher
 
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import java.io.File
+import java.time.Instant
 import java.util.zip.ZipFile
 
 internal object Discord {
@@ -21,7 +23,10 @@ internal object Discord {
 }
 
 /** A version of Discord, such as 352.6 - Alpha, which is 352206. */
-internal data class DiscordVersion(val name: String, val code: Long)
+internal data class DiscordVersion(val name: String, val code: Long) {
+    /** Without the dash, as in 352.6 Alpha. */
+    val label: String get() = name.replace(" - ", " ")
+}
 
 /** The modded Discord's own package name, so it's a second app next to the original. As in android/patches. */
 internal const val VEYLCORD_PACKAGE = "app.veylcord"
@@ -38,12 +43,28 @@ internal data class Installed(
     val module: ApkInfo?,
     /** Whether this launcher signed it, so it can be updated without removing it first. */
     val ours: Boolean,
+    val app: AppFacts? = null,
+)
+
+/** What Android knows about the installed app. */
+internal data class AppFacts(
+    val name: String,
+    val packageName: String,
+    val installedAt: Instant,
+    val updatedAt: Instant,
+    /** The size of its APKs. What the app has saved since then isn't part of it. */
+    val bytes: Long,
+    val apks: List<String>,
+    /** The SHA-256 digest of what it's signed with. */
+    val certificate: String?,
+    val minSdk: Int,
+    val targetSdk: Int,
 )
 
 /** Finds the modded Discord. [ownCertificate] is the digest of what this launcher signs with, if it has a key. */
 internal fun findInstalled(packages: PackageManager, ownCertificate: String?): Installed? {
     val info = try {
-        packages.getPackageInfo(VEYLCORD_PACKAGE, 0)
+        packages.getPackageInfo(VEYLCORD_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
     } catch (_: PackageManager.NameNotFoundException) {
         return null
     }
@@ -55,6 +76,23 @@ internal fun findInstalled(packages: PackageManager, ownCertificate: String?): I
             ownCertificate.chunked(2).map { it.toInt(16).toByte() }.toByteArray(),
             PackageManager.CERT_INPUT_SHA256,
         ),
+        app = factsOf(info, packages),
+    )
+}
+
+private fun factsOf(info: PackageInfo, packages: PackageManager): AppFacts {
+    val app = info.applicationInfo!!
+    val apks = (listOf(app.sourceDir) + app.splitSourceDirs.orEmpty()).map(::File)
+    return AppFacts(
+        name = app.loadLabel(packages).toString(),
+        packageName = info.packageName,
+        installedAt = Instant.ofEpochMilli(info.firstInstallTime),
+        updatedAt = Instant.ofEpochMilli(info.lastUpdateTime),
+        bytes = apks.sumOf { it.length() },
+        apks = apks.map { it.name },
+        certificate = info.signingInfo?.apkContentsSigners?.firstOrNull()?.let { sha256(it.toByteArray()) },
+        minSdk = app.minSdkVersion,
+        targetSdk = app.targetSdkVersion,
     )
 }
 

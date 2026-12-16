@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Something that needs attention, between two lines -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              style="@style/Page"
+              android:layout_marginTop="24dp"
+              android:orientation="vertical"
+              android:visibility="gone">
+
+    <app.veylcord.launcher.ui.StatusView
+            android:id="@+id/notice_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text"/>
+
+    <TextView
+            android:id="@+id/notice_body"
+            style="@style/Text.Body"
+            android:layout_marginTop="4dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="0dp"/>
+
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="0dp">
+
+        <Button
+                android:id="@+id/notice_action"
+                style="@style/Button.Plain"
+                android:layout_marginEnd="20dp"/>
+
+        <Button
+                android:id="@+id/notice_close"
+                style="@style/Button.Plain"
+                android:text="@string/action_close"/>
+    </LinearLayout>
+</LinearLayout>

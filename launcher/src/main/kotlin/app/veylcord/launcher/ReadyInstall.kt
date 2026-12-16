@@ -1,6 +1,7 @@
 package app.veylcord.launcher
 
 import java.io.File
+import java.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -17,7 +18,17 @@ internal data class ReadyInstall(
     val moduleVersionName: String,
     /** File names, as the directory could move. */
     val apks: List<String>,
-)
+) {
+    /**
+     * Whether this became [installed] after [savedAt]. Android's answer doesn't arrive if the launcher was closed, or
+     * has stopped waiting for it.
+     */
+    fun isIn(installed: Installed?, savedAt: Instant): Boolean {
+        val updatedAt = installed?.app?.updatedAt ?: return false
+        return installed.ours && installed.discord.code == versionCode &&
+            installed.module?.versionName.orEmpty() == moduleVersionName && updatedAt > savedAt
+    }
+}
 
 internal class ReadyStore(private val directory: File) {
     private val metadata = File(directory, "ready.json")
@@ -27,6 +38,8 @@ internal class ReadyStore(private val directory: File) {
         val ready = runCatching { Json.decodeFromString<ReadyInstall>(metadata.readText()) }.getOrNull()
         return ready?.takeIf { files(it).all(File::isFile) }
     }
+
+    val savedAt: Instant get() = Instant.ofEpochMilli(metadata.lastModified())
 
     fun files(ready: ReadyInstall): List<File> = ready.apks.map { File(directory, it) }
 

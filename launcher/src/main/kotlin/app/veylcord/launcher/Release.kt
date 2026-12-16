@@ -37,19 +37,26 @@ internal sealed interface Update {
     val versionName: String
     val versionCode: Long
 
+    /** How much there is to download, without Discord. */
+    val size: Long
+
     data class Parts(
         override val versionName: String,
         override val versionCode: Long,
         val discord: DiscordVersion,
         val module: ReleaseFile,
         val patches: ReleaseFile,
-    ) : Update
+    ) : Update {
+        override val size get() = module.size + patches.size
+    }
 
     data class Launcher(
         override val versionName: String,
         override val versionCode: Long,
         val file: ReleaseFile,
-    ) : Update
+    ) : Update {
+        override val size get() = file.size
+    }
 }
 
 internal val json = Json { ignoreUnknownKeys = true }
@@ -92,9 +99,9 @@ internal fun findUpdate(text: String, moduleVersion: Long, launcherVersion: Long
     }
 }
 
-/** Gets update.json of the latest release of [repository]. */
-internal fun Opener.fetchRelease(repository: String): String =
-    get("https://github.com/$repository/releases/latest/download/update.json") { input ->
+/** Gets update.json of the latest release of [repository]. Returns null if there is no release yet. */
+internal fun Opener.fetchRelease(repository: String): String? =
+    getIfThere("https://github.com/$repository/releases/latest/download/update.json") { input ->
         val bytes = input.readAtMost(MAX_METADATA_BYTES)
             ?: throw ProblemException(Problem.UPDATE_INVALID, "update.json is too large")
         bytes.decodeToString()

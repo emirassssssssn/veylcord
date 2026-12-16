@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phones have little height this way round. -->
+    <dimen name="mark_home">56dp</dimen>
+    <dimen name="mark_install">72dp</dimen>
+    <dimen name="mark_top">8dp</dimen>
+    <dimen name="bar">48dp</dimen>
+    <dimen name="button">48dp</dimen>
+    <dimen name="dock_top">9dp</dimen>
+    <dimen name="dock_bottom">4dp</dimen>
+    <dimen name="group">24dp</dimen>
+</resources>

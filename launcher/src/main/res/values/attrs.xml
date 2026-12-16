@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="title" format="string"/>
+    <attr name="body" format="string"/>
+
+    <declare-styleable name="RowView">
+        <attr name="title"/>
+        <attr name="body"/>
+        <attr name="trailing" format="enum">
+            <enum name="none" value="0"/>
+            <enum name="next" value="1"/>
+            <enum name="external" value="2"/>
+            <enum name="toggle" value="3"/>
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="FactView">
+        <attr name="title"/>
+        <attr name="copyable" format="boolean"/>
+    </declare-styleable>
+</resources>

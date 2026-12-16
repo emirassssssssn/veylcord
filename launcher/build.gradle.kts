@@ -18,8 +18,8 @@ android {
         // The oldest version that LSPatch supports.
         minSdk = 28
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 10400
-        versionName = "1.4.0"
+        versionCode = 20000
+        versionName = "2.0.0"
 
         // The GitHub repository with the releases, as "owner/name". Without it, the launcher doesn't look for updates.
         val repository = providers.gradleProperty("veylcord.repository").getOrElse("")

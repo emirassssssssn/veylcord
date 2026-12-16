@@ -30,7 +30,7 @@ internal class PartsStore(
     private val directory: File,
     private val certificate: String,
     private val stamp: String,
-    private val open: Opener = ::openHttps,
+    private val open: Opener = https,
     private val openAsset: (String) -> InputStream,
 ) {
     private val bundled = File(directory, "bundled")
@@ -49,6 +49,8 @@ internal class PartsStore(
         unpack()
         val own = read(bundled)
         val newer = if (downloaded.isDirectory) runCatching { read(downloaded) }.getOrNull() else null
+        // A cancellation breaks the reading too, which says nothing about the files.
+        interruptible()
         if (newer != null && newer.moduleInfo.versionCode > own.moduleInfo.versionCode) return newer
         // A newer launcher came with something newer.
         downloaded.deleteRecursively()
@@ -68,18 +70,17 @@ internal class PartsStore(
 
     private fun read(from: File) = Parts(File(from, MODULE), File(from, PATCHES), publicKey)
 
-    /** Downloads [update], which is then [current]. [onProgress] gets how much is done, from 0 to 1. */
-    fun download(update: Update.Parts, onProgress: (Float) -> Unit) {
+    /** Downloads [update], which is then [current]. [onProgress] gets the file, and how many bytes of all there are. */
+    fun download(update: Update.Parts, onProgress: (String, Long) -> Unit) {
         current() // Unpacks the key.
         val temporary = File(directory, "downloading")
         temporary.deleteRecursively()
         temporary.mkdirs()
         try {
-            val total = (update.module.size + update.patches.size).toFloat()
             val module = File(temporary, MODULE)
-            open.download(update.module, module) { onProgress(it / total) }
+            open.download(update.module, module) { onProgress(MODULE, it) }
             checkUpdate(module, MODULE_PACKAGE, update.versionCode, certificate)
-            open.download(update.patches, File(temporary, PATCHES)) { onProgress((update.module.size + it) / total) }
+            open.download(update.patches, File(temporary, PATCHES)) { onProgress(PATCHES, update.module.size + it) }
             if (read(temporary).discord != update.discord) {
                 throw ProblemException(Problem.UPDATE_INVALID, "The patches are for another Discord version")
             }
@@ -93,7 +94,7 @@ internal class PartsStore(
         }
     }
 
-    private companion object {
+    companion object {
         const val MODULE = "veylcord.apk"
         const val PATCHES = "veylcord.reseam"
     }

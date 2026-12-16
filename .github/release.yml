@@ -1,0 +1,14 @@
+# How GitHub sorts the notes of a release, by the labels of the pull requests.
+# The launcher shows these groups in the user's language, and knows them by their titles.
+changelog:
+  categories:
+    - title: New Features
+      labels: [feature]
+    - title: Improvements
+      labels: [enhancement]
+    - title: Bug Fixes
+      labels: [bug]
+    - title: Security Updates
+      labels: [security]
+    - title: Other Changes
+      labels: ["*"]

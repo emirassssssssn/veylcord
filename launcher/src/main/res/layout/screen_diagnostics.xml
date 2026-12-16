@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <include layout="@layout/bar"/>
+
+    <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        <app.veylcord.launcher.ui.Column
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingBottom="32dp">
+
+            <TextView
+                    android:id="@+id/page_title"
+                    style="@style/Page.Headline"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/diagnostics"/>
+
+            <TextView
+                    style="@style/Page.Section"
+                    android:text="@string/diagnostics_phone"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_launcher"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_launcher"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_android"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_android"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_device"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_device"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_processors"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_processors"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_pages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_pages"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/fact_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/fact_space"/>
+
+            <TextView
+                    android:id="@+id/page_size"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/note_page_size"
+                    android:visibility="gone"/>
+
+            <TextView
+                    style="@style/Page.Section"
+                    android:text="@string/diagnostics_servers"/>
+
+            <TextView
+                    android:id="@+id/servers_note"
+                    style="@style/Page.Body"
+                    android:text="@string/servers_body"/>
+
+            <LinearLayout
+                    android:id="@+id/servers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"/>
+
+            <Button
+                    android:id="@+id/check_servers"
+                    style="@style/Button.Plain"
+                    android:layout_marginStart="@dimen/page"
+                    android:text="@string/action_check_servers"/>
+
+            <TextView
+                    style="@style/Page.Section"
+                    android:text="@string/diagnostics_log"/>
+
+            <TextView
+                    android:id="@+id/log_note"
+                    style="@style/Page.Body"
+                    android:text="@string/log_body"/>
+
+            <app.veylcord.launcher.ui.ExpandRow
+                    android:id="@+id/log_expand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/action_show_log"/>
+
+            <TextView
+                    android:id="@+id/log"
+                    style="@style/Text.Log"
+                    android:paddingEnd="@dimen/page"
+                    android:paddingStart="@dimen/page"
+                    android:textIsSelectable="true"
+                    android:visibility="gone"/>
+
+            <View
+                    style="@style/Line"
+                    android:layout_marginBottom="8dp"
+                    android:layout_marginTop="24dp"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/copy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:body="@string/copy_report_body"
+                    app:title="@string/action_copy_all"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/clear_log"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/action_clear_log"/>
+        </app.veylcord.launcher.ui.Column>
+    </ScrollView>
+</LinearLayout>

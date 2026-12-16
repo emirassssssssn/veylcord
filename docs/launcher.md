@@ -8,7 +8,7 @@ The network engine is part of Veylcord, so it comes with the launcher too. Users
 
 The user presses one button. The launcher then does this:
 
-1. **Download Discord.** It gets Discord's original APKs, about 200 MB, in exactly the version that the patches are for. If the connection breaks, it goes on where it stopped.
+1. **Download Discord.** It gets Discord's original APKs, about 200 MB, in exactly the version that the patches are for. It first asks for a single byte of each file, as the answer says how large the file is. That way, the progress is that of the whole download from the start. If the connection breaks, it goes on where it stopped.
 2. **Check them.** Every APK has to be `com.discord`, in the right version, with a valid signature by one of Discord's own certificates. Discord publishes those in [assetlinks.json](https://discord.com/.well-known/assetlinks.json), and `Discord.kt` has a copy.
 3. **Mod them.** The [Reseam](https://reseam.app) engine runs our patches from [android/patches](../android/patches) on the phone. They put Veylcord in with [LSPatch](https://github.com/JingMatrix/LSPatch) 1.2, and change the name, the icon, and the package name to `app.veylcord`.
 4. **Sign them** with a key that the phone made for itself.
@@ -16,7 +16,30 @@ The user presses one button. The launcher then does this:
 
 Because of its own package name, the result is a second app. The original Discord stays as it is, and the user doesn't have to remove it.
 
-The finished files stay on disk until they are installed. If the user cancels, or the launcher gets closed, it offers them again.
+The finished files stay on disk until they are installed. If the user cancels, or the launcher gets closed, it offers them again. If Android finished the installation in the meantime, the launcher notices that and deletes them.
+
+### Screens
+
+| Screen | What it's for |
+| --- | --- |
+| Home (`HomeScreen.kt`) | What is installed, what is the newest, and one button for what to do about it: install, continue, update, or reinstall |
+| Installation (`InstallScreen.kt`) | The seven stages of an installation, with the amount, the speed, the time that is left, and the technical details |
+| Updates (`UpdatesScreen.kt`) | Versions, size and date of the update, the notes of the release, and the latest commits |
+| App details (`DetailsScreen.kt`) | What Android knows about the installed app. A touch copies a line |
+| Settings (`SettingsScreen.kt`) | Language, black background, update checks, notifications, downloads, and the user's own Discord files |
+| Diagnostics (`DiagnosticsScreen.kt`) | The phone, whether the servers can be reached, and a log |
+
+The classes in `ui` only show a `State`, and tell an `Actions` interface what the user pressed. The activities connect them with `LauncherModel`, which does the work. It belongs to the process, so an installation goes on when the user leaves its screen. There is only one at a time.
+
+Veylcord's mark shows the progress. It has four blades, for the download, the check, the modding, and Android's part. Each fills up with the real progress of its own part (`Run.kt`). Where nobody knows the progress, such as while Android asks the user, the blade pulsates, and there is no number. Nothing is shown as done before it is, and "Installed" only comes after Android's answer.
+
+The colors are in `res/values/colors.xml`, and the texts' styles in `res/values/styles.xml`. Lavender is only for what the user can do next, and for what is new or in progress. The mark's own colors are only in the mark. Titles and numbers are in Montserrat, like the banner. The files in `res/font` only have the characters of European languages.
+
+### What stays on the phone
+
+The log has the steps of installations, update checks, and errors, without anything about the user. `withoutSecrets` takes addresses out of it that the servers made for this phone only. Nobody gets the log unless the user copies it.
+
+### The user's own files
 
 In the settings, the user can also choose Discord's original files (`.apk`, `.apks`, `.apkm`, `.xapk`), for when the download doesn't work. They go through the same checks.
 
@@ -54,7 +77,7 @@ With one phone key for everyone, it would have to be inside of the launcher, and
 
 The home screen shows what is installed, and the newest version. If there is something newer, the button becomes "Update". The user stays signed in.
 
-Builds with the Gradle property `veylcord.repository`, as `owner/name`, look for updates in that GitHub repository's latest release. They do so when the user opens the launcher, at most every 15 minutes, or when the user asks in the settings. The home screen also shows the repository's latest commits. Without the property, the launcher never looks for updates, and only connects to the servers above. The release workflow sets it.
+Builds with the Gradle property `veylcord.repository`, as `owner/name`, look for updates in that GitHub repository's latest release. They do so when the user opens the launcher, at most every 15 minutes, unless the user turned that off, or when the user asks for it. With notifications turned on in the settings, they also do so once a day while the launcher is closed, and the notification opens the updates and looks again. As long as the repository has no release, the launcher says so, and installs the Veylcord that it came with. Without the property, the launcher never looks for updates, and only connects to the servers above. The release workflow sets it.
 
 Each release has an `update.json`, written by `.github/scripts/update-metadata.py`:
 
@@ -95,6 +118,8 @@ If only Veylcord or the patches are new, the launcher downloads those (about 19 
 3. Run the tests with the real Discord, see below. They also show whether the servers have this version.
 4. Install the result on a phone, and try it.
 5. Run the release workflow with a higher version. The launchers then offer the update.
+
+The launcher also shows the notes of the latest release and the latest commits, which it gets from GitHub's API. GitHub writes the notes from the pull requests, and sorts them by the labels in `.github/release.yml`: `feature`, `enhancement`, `bug`, and `security`. The launcher knows those groups, and shows their titles in the user's language. Other headings stay as they are. The notes themselves aren't translated.
 
 ### Upgrading the engine
 
@@ -142,16 +167,18 @@ Tested on December 16, 2026, on a Windows computer:
 
 | What | Result |
 | --- | --- |
-| Unit tests | 39 passed |
+| Unit tests | 68 passed |
 | Discord 352.6 downloaded from the real servers, checked, and modded by the launcher's own code | All four APKs signed, with the right package, versions, and Veylcord |
 | Downloads that break off, continue, start over, or come from the second server | Complete and correct |
+| Canceling during a download, during the checks, and with connections made to behave like Android's | It ends, and nothing that was downloaded is lost |
+| Servers that don't say how large a file is | Downloaded, without a percentage |
 | Files with a foreign signature, another version, or another app, and web pages in place of files | Refused |
 | Updates with a wrong size, digest, version, package, or key, and changed patches | Refused |
 | The files of a release, made by the same steps as in the workflow, read by the launcher's update code | Accepted |
 | Memory for modding Discord | About 430 MB in total, and less than 64 MB of it for Java |
 | Every class and method that the patches take from the launcher | All there |
 | Every framework call in the APK, compared with the API of Android 9 | All exist, are behind a version check, or belong to parts of libraries that the launcher doesn't use |
-| Screens, drawn with Android Studio's layout engine in Turkish and English, with normal and large text | Nothing cut off |
+| All screens in all of their states, drawn by the launcher's own code in Android Studio's layout engine, in Turkish and English: 320 to 1024 dp wide, upright and sideways, and with text of up to twice the size | Nothing cut off |
 
 Not tested yet:
 
@@ -171,3 +198,5 @@ Not tested yet:
 ## Licenses
 
 LSPatch is licensed under the GPL-3.0, like this project. The patches and the Reseam engine are licensed under the AGPL-3.0-or-later, "Copyright (C) 2026 Cossale and Reseam contributors". The GPL-3.0 allows this combination in its section 13. The launcher's settings show this notice, which has to stay.
+
+The typeface Montserrat is licensed under the SIL Open Font License 1.1. The launcher shows that license too, and has it in `res/raw/montserrat_license.txt`.

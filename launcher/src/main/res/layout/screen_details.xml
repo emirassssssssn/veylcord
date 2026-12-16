@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <include layout="@layout/bar"/>
+
+    <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        <app.veylcord.launcher.ui.Column
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingBottom="32dp">
+
+            <TextView
+                    android:id="@+id/page_title"
+                    style="@style/Page.Headline"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/details"/>
+
+            <LinearLayout
+                    android:id="@+id/identity"
+                    style="@style/Page"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                <ImageView
+                        android:id="@+id/icon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:importantForAccessibility="no"/>
+
+                <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/name"
+                            style="@style/Text.Title"/>
+
+                    <app.veylcord.launcher.ui.StatusView
+                            android:id="@+id/status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                    android:id="@+id/hint"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/details_hint"/>
+
+            <TextView
+                    android:id="@+id/empty"
+                    style="@style/Page.Body"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/details_empty"/>
+
+            <LinearLayout
+                    android:id="@+id/facts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                <TextView
+                        style="@style/Page.Section"
+                        android:text="@string/details_versions"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/veylcord_version"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/veylcord"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/discord_version"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_discord"/>
+
+                <TextView
+                        style="@style/Page.Section"
+                        android:text="@string/details_installation"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/package_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_package"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/installed_at"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_installed"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/updated"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_updated"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_size"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/channel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_channel"/>
+
+                <TextView
+                        style="@style/Page.Section"
+                        android:text="@string/details_build"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/sdk"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_sdk"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/apks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_apks"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/signed_by"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_signed_by"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/certificate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_certificate"/>
+            </LinearLayout>
+
+            <TextView
+                    style="@style/Page.Section"
+                    android:text="@string/details_launcher"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/launcher_version"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:copyable="true"
+                    app:title="@string/fact_launcher"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/launcher_package"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:copyable="true"
+                    app:title="@string/fact_package"/>
+
+            <app.veylcord.launcher.ui.FactView
+                    android:id="@+id/repository"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:copyable="true"
+                    app:title="@string/fact_repository"/>
+
+            <View
+                    style="@style/Line"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="8dp"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/open_app"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/action_open_app"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/app_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:body="@string/app_settings_body"
+                    app:title="@string/action_app_settings"
+                    app:trailing="external"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/copy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:body="@string/copy_all_body"
+                    app:title="@string/action_copy_all"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/remove"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/action_remove_app"/>
+        </app.veylcord.launcher.ui.Column>
+    </ScrollView>
+</LinearLayout>

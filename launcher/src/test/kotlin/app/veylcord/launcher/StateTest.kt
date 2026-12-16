@@ -1,11 +1,13 @@
 package app.veylcord.launcher
 
 import java.io.File
+import java.time.Instant
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StateTest {
     private val offer = Offer(DiscordVersion("352.6", 352), "1.3", 3)
@@ -22,6 +24,8 @@ class StateTest {
     private fun situation(installed: Installed?, ready: ReadyInstall? = null, update: Update? = null) =
         State(installed, offer, ready, update).situation
 
+    private val run = Run(Run.Kind.DOWNLOAD, Instant.EPOCH)
+
     @Test
     fun `the main button follows from what is installed`() {
         assertEquals(Situation.LOADING, State().situation)
@@ -31,7 +35,25 @@ class StateTest {
         assertEquals(Situation.OUTDATED, situation(installed(discord = 351)))
         assertEquals(Situation.OUTDATED, situation(installed(module = 2)))
         assertEquals(Situation.OUTDATED, situation(installed(module = null)))
-        assertEquals(Situation.WORKING, State(offer = offer, work = Work(Work.Step.READING)).situation)
+    }
+
+    @Test
+    fun `an interrupted download is only worth a word without an app`() {
+        assertEquals(Situation.INTERRUPTED, State(offer = offer, partialBytes = 1).situation)
+        assertEquals(Situation.INSTALLED, State(installed(), offer, partialBytes = 1).situation)
+        assertEquals(Situation.READY, State(offer = offer, ready = ready(), partialBytes = 1).situation)
+    }
+
+    @Test
+    fun `a finished run doesn't hide the state of the app`() {
+        assertEquals(Situation.WORKING, State(offer = offer, run = run).situation)
+        for (status in Run.Status.entries - Run.Status.RUNNING) {
+            val state = State(offer = offer, run = run.copy(status = status))
+            assertEquals(Situation.NOT_INSTALLED, state.situation)
+            assertFalse(state.isBusy)
+        }
+        assertTrue(State(run = run).isBusy)
+        assertTrue(State(task = Task.REMOVING).isBusy)
     }
 
     @Test
@@ -53,6 +75,31 @@ class StateTest {
         assertEquals(Situation.READY, situation(installed(), ready(353)))
         assertEquals(Situation.NEEDS_REMOVAL, situation(installed(ours = false), ready()))
         assertEquals(Situation.NEEDS_REMOVAL, situation(installed(), ready(351)))
+    }
+
+    @Test
+    fun `files from before a run aren't what it was about`() {
+        val state = State(offer = offer, ready = ready())
+        assertTrue(state.isPrepared)
+        assertFalse(state.copy(ready = null).isPrepared)
+        assertFalse(state.copy(run = run.copy(stage = Stage.VERIFYING)).isPrepared)
+        assertTrue(state.copy(run = run.copy(stage = Stage.BUILDING)).isPrepared)
+        assertFalse(state.copy(run = run.copy(kind = Run.Kind.LAUNCHER, stage = Stage.CONFIRMING)).isPrepared)
+    }
+
+    @Test
+    fun `an installation counts even if nobody heard Android's answer`() {
+        val savedAt = Instant.ofEpochSecond(100)
+        fun at(seconds: Long, app: Installed = installed()) = app.copy(
+            app = AppFacts("Veylcord", "app", savedAt, Instant.ofEpochSecond(seconds), 1, emptyList(), null, 28, 36),
+        )
+        assertTrue(ready().isIn(at(101), savedAt))
+        // The same versions were there before, and are about to be installed again.
+        assertFalse(ready().isIn(at(99), savedAt))
+        assertFalse(ready(353).isIn(at(101), savedAt))
+        assertFalse(ready().isIn(at(101, installed(module = 2)), savedAt))
+        assertFalse(ready().isIn(at(101, installed(ours = false)), savedAt))
+        assertFalse(ready().isIn(null, savedAt))
     }
 
     @Test

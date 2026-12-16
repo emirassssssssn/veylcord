@@ -5,6 +5,7 @@ internal enum class Problem(val message: Int) {
     DOWNLOAD_UNREACHABLE(R.string.problem_download_unreachable),
     DOWNLOAD_MISSING(R.string.problem_download_missing),
     DOWNLOAD_INVALID(R.string.problem_download_invalid),
+    NO_ACCESS(R.string.problem_no_access),
     NOT_AN_APK(R.string.problem_not_an_apk),
     NOT_DISCORD(R.string.problem_not_discord),
     NOT_OFFICIAL(R.string.problem_not_official),

@@ -2,73 +2,307 @@
 <resources>
     <string name="app_name">Veylcord Launcher</string>
     <string name="veylcord" translatable="false">Veylcord</string>
+    <string name="discord" translatable="false">Discord</string>
+    <string name="launcher" translatable="false">Launcher</string>
 
-    <string name="home">Home</string>
+    <!-- Screens -->
+    <string name="updates">Updates</string>
+    <string name="details">App details</string>
     <string name="settings">Settings</string>
+    <string name="diagnostics">Diagnostics</string>
     <string name="back">Back</string>
 
-    <string name="current">Installed: Discord %1$s, Veylcord %2$s</string>
-    <string name="current_none">Not installed</string>
-    <string name="target">Newest: Discord %1$s, Veylcord %2$s</string>
+    <!-- The first screen -->
+    <string name="home_loading">One moment</string>
+    <string name="home_not_installed">Veylcord isn\'t installed</string>
+    <string name="home_not_installed_body">The launcher downloads Discord, adds Veylcord, and installs it as a second app. Your own Discord stays as it is.</string>
+    <string name="home_interrupted">The download isn\'t finished</string>
+    <string name="home_interrupted_body">%1$s are here already. The download continues from there.</string>
+    <string name="home_ready">Ready to install</string>
+    <string name="home_ready_body">Everything is prepared. Only Android\'s question is left.</string>
+    <string name="home_needs_removal">The old app has to go first</string>
+    <string name="home_needs_removal_body">Everything is prepared, but Android can\'t replace the Veylcord on this phone. Removing it signs you out of it, and deletes its settings and plugins here. Your Discord account and messages stay.</string>
+    <string name="home_outdated">Update available</string>
+    <string name="home_outdated_body">Veylcord %1$s on Discord %2$s. You stay signed in.</string>
+    <string name="home_outdated_body_foreign">Veylcord %1$s on Discord %2$s. Android can\'t replace the app on this phone with it, so that one has to be removed first. The launcher asks you before that.</string>
+    <string name="home_installed">Veylcord is installed</string>
+    <string name="home_installed_body">It has the newest version that this launcher knows.</string>
+    <string name="home_launcher">Launcher %1$s is available</string>
+    <string name="home_launcher_body">Install it first. It brings the newest Veylcord with it.</string>
+    <string name="keep_body">With this launcher, if the new one causes trouble</string>
+    <string name="removing">Removing Veylcord</string>
+    <string name="clearing">Deleting files</string>
+    <string name="details_body">Package, build and signature</string>
+    <string name="updates_available">%1$s is available</string>
+    <string name="updates_notes">What is new in %1$s</string>
+    <string name="updates_body">Versions and release notes</string>
 
-    <string name="body_not_installed">The launcher downloads Discord (about 200 MB), adds Veylcord, and installs it. It becomes a second app, so your own Discord stays as it is.</string>
-    <string name="body_outdated">There\'s a newer version. You stay signed in.</string>
-    <string name="body_ready">Everything is ready. Android asks you to confirm.</string>
-    <string name="body_needs_removal">Everything is ready, but Android can\'t replace the Veylcord on this phone, so it has to be removed first. That signs you out of it, and deletes its settings and plugins on this phone. Your Discord account and messages stay.</string>
+    <!-- Versions -->
+    <string name="installed_version">Installed</string>
+    <string name="newest_version">Newest</string>
+    <string name="version_none">none</string>
+    <string name="version_unknown">Unknown</string>
+    <string name="version_description">%1$s: installed %2$s, newest %3$s</string>
+    <string name="version_newer_description">%1$s: installed %2$s, %3$s is available</string>
+    <string name="version_with_code">%1$s (%2$d)</string>
 
-    <string name="step_checking">Looking for updates</string>
-    <string name="step_updating">Downloading the update</string>
-    <string name="step_downloading">Downloading Discord</string>
-    <string name="step_reading">Checking the Discord files</string>
-    <string name="step_patching">Adding Veylcord</string>
-    <string name="step_removing">Waiting for Android to remove it</string>
-    <string name="step_installing">Waiting for Android to install it</string>
-    <string name="work_download">File %1$d of %2$d: %3$s of %4$s</string>
-    <string name="work_keep_open">Keep the launcher open.</string>
-
-    <string name="action_install">Install</string>
-    <string name="action_update">Update</string>
-    <string name="action_reinstall">Install again</string>
-    <string name="action_remove_and_install">Remove and install</string>
-    <string name="action_discard">Delete the prepared files</string>
-    <string name="action_open">Open</string>
-    <string name="action_info">Info</string>
-    <string name="action_remove">Remove</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_copy_details">Copy details</string>
-    <string name="action_close">Close</string>
-
-    <string name="remove_title">Remove Veylcord?</string>
-    <string name="remove_body">This signs you out of it, and deletes its settings and plugins on this phone. Your Discord account and messages stay.</string>
-
-    <string name="launcher_update">Launcher %1$s is available</string>
-    <string name="launcher_update_body">Install it first. It brings the newest Veylcord with it.</string>
-    <string name="action_update_launcher">Update the launcher</string>
-
-    <string name="changes">Latest changes</string>
-    <string name="change_details">%1$s, %3$s, %2$s</string>
-
-    <string name="action_check">Look for updates</string>
-    <string name="up_to_date">Everything is up to date</string>
-    <string name="update_found">An update is ready on the home screen</string>
+    <!-- The search for updates -->
+    <string name="check_running">Looking for updates</string>
+    <string name="check_at">Last checked: %1$s</string>
+    <string name="check_never">Not checked for updates yet</string>
     <string name="check_failed">Couldn\'t look for updates</string>
-    <string name="choose_title">Use your own Discord files</string>
-    <string name="choose_body">For when the download doesn\'t work. They have to be the original files of Discord %1$s: APKs, or an .apks, .apkm or .xapk archive.</string>
-    <string name="action_choose">Choose files</string>
-    <string name="clear_title">Downloaded Discord files</string>
-    <string name="clear_body">%1$s. The launcher keeps them, so the next update has less to download.</string>
-    <string name="action_clear">Delete them</string>
-    <string name="action_support">Support server</string>
-    <string name="action_source">Source code</string>
+    <string name="check_no_release">Nothing has been released yet</string>
+    <string name="check_impossible">This launcher was built without updates</string>
+    <string name="just_now">just now</string>
+    <string name="updates_checking">Looking for updates</string>
+    <string name="updates_current">Everything is up to date</string>
+    <string name="updates_current_body">There is nothing newer for Veylcord, Discord or the launcher.</string>
+    <string name="updates_launcher">A new launcher is available</string>
+    <string name="updates_launcher_body">Install launcher %1$s first. It brings the newest Veylcord with it.</string>
+    <string name="updates_none">No release yet</string>
+    <string name="updates_none_body">New versions show up here as soon as they are released. Until then, the launcher installs the Veylcord that it came with.</string>
+    <string name="updates_unknown">Look for updates</string>
+    <string name="updates_unknown_body">The launcher hasn\'t looked since you opened it.</string>
+    <string name="updates_not_installed_body">Install it from the first screen. You then get the newest version.</string>
+    <string name="updates_impossible">No updates in this build</string>
+    <string name="updates_impossible_body">It was built without a repository, so it doesn\'t know where to look.</string>
+    <string name="notes">Release notes</string>
+    <string name="notes_title">New in %1$s</string>
+    <string name="notes_features">New features</string>
+    <string name="notes_improvements">Improvements</string>
+    <string name="notes_fixes">Bug fixes</string>
+    <string name="notes_security">Security updates</string>
+    <string name="notes_loading">Loading the release notes</string>
+    <string name="notes_empty">This release has no notes.</string>
+    <string name="notes_failed">The release notes couldn\'t be loaded. Look for updates to try again.</string>
+    <string name="notes_none">There are none yet.</string>
+    <string name="changes">Latest changes to the code</string>
+    <string name="change_details">%1$s, %2$s, %3$s</string>
+    <string name="channel_stable">Stable</string>
+    <string name="size_with_discord">%1$s and Discord (about 200 MB)</string>
+    <string name="size_discord">Discord (about 200 MB)</string>
+
+    <!-- The parts of an installation, as a list -->
+    <string name="stage_preparing">Preparing</string>
+    <string name="stage_connecting">Connecting to the server</string>
+    <string name="stage_downloading">Downloading</string>
+    <string name="stage_verifying">Verifying the files</string>
+    <string name="stage_building">Preparing the installation</string>
+    <string name="stage_confirming">Android\'s confirmation</string>
+    <string name="stage_completed">Installed</string>
+    <string name="stage_done">done</string>
+    <string name="stage_current">in progress</string>
+    <string name="stage_pending">not started</string>
+    <string name="stage_skipped">Not needed</string>
+    <string name="stage_stopped">Stopped</string>
+    <string name="stage_failed">Failed</string>
+
+    <!-- The same, while they happen -->
+    <string name="now_preparing">Getting ready</string>
+    <string name="now_connecting">Connecting</string>
+    <string name="now_downloading">Downloading</string>
+    <string name="now_verifying">Verifying the files</string>
+    <string name="now_building">Preparing the installation</string>
+    <string name="now_confirming">Waiting for Android</string>
+    <string name="operation_starting">This takes a moment.</string>
+    <string name="operation_checking_kept">%1$s is here already. Checking it again.</string>
+    <string name="operation_connecting">Asking %1$s for the files.</string>
+    <string name="operation_receiving">Keep the launcher open. If the connection breaks, the download continues from there.</string>
+    <string name="operation_retrying">The connection to %1$s broke. Try %2$d of %3$d.</string>
+    <string name="operation_verifying">Checking the signature of %1$s.</string>
+    <string name="operation_reading">Reading the files that you chose.</string>
+    <string name="operation_patching">Adding Veylcord to Discord. This step can\'t be stopped halfway.</string>
+    <string name="operation_handing_over">Giving the files to Android.</string>
+    <string name="operation_waiting">Android is looking at the files, and will then ask you.</string>
+    <string name="operation_asking_to_install">Confirm it in Android\'s window. The installation takes a moment after that.</string>
+    <string name="operation_asking_to_remove">Confirm it in Android\'s window. Removing it takes a moment after that.</string>
+    <string name="operation_stopping">Stopping.</string>
+    <string name="done_title">Veylcord is installed</string>
+    <string name="done_body">Veylcord %1$s on Discord %2$s. Android has confirmed it.</string>
+    <string name="stopped">Stopped</string>
+    <string name="stopped_body">Nothing on your phone has changed.</string>
+    <string name="stopped_prepared">The launcher doesn\'t wait for Android anymore. The prepared files are kept.</string>
+    <string name="stopped_kept">%1$s are kept, so the download can continue from there.</string>
+    <string name="not_confirmed">Not confirmed</string>
+    <string name="not_confirmed_body">Android didn\'t get your okay, so nothing was installed. The prepared files are kept.</string>
+    <string name="failed">The installation didn\'t finish</string>
+    <string name="failed_task">That didn\'t work</string>
+    <string name="steps">%1$d/%2$d</string>
+    <string name="number_received">Downloaded</string>
+    <string name="number_speed">Speed</string>
+    <string name="number_remaining">Left</string>
+    <string name="received_of">%1$s / %2$s</string>
+    <string name="technical_details">Details</string>
+    <string name="fact_operation">Step</string>
+    <string name="fact_file">File</string>
+    <string name="file_of">%1$s (%2$d/%3$d)</string>
+    <string name="fact_host">Server</string>
+    <string name="fact_received">Downloaded</string>
+    <string name="fact_total">Total size</string>
+    <string name="total_unknown">The server doesn\'t say</string>
+    <string name="fact_verification">Signature check</string>
+    <string name="verification_pending">Not yet</string>
+    <string name="verification_running">In progress</string>
+    <string name="verification_passed">Passed</string>
+    <string name="verification_refused">Refused</string>
+    <string name="fact_started">Started</string>
+    <string name="fact_directory">Saved in</string>
+    <string name="fact_error">Error</string>
+
+    <!-- App details -->
+    <string name="status_installed">Installed</string>
+    <string name="details_empty">Veylcord isn\'t installed, so there is nothing to show about it yet.</string>
+    <string name="details_hint">Touch a line to copy it.</string>
+    <string name="details_versions">Versions</string>
+    <string name="fact_discord">Discord base</string>
+    <string name="details_installation">Installation</string>
+    <string name="fact_package">Package</string>
+    <string name="fact_installed">First installed</string>
+    <string name="fact_updated">Last updated</string>
+    <string name="fact_size">Size of the app files</string>
+    <string name="fact_channel">Channel</string>
+    <string name="details_build">Build</string>
+    <string name="fact_sdk">Android API</string>
+    <string name="sdk_range">%1$d and up, target %2$d</string>
+    <string name="fact_apks">APK files</string>
+    <string name="fact_signed_by">Signed by</string>
+    <string name="signed_by_launcher">This launcher</string>
+    <string name="signed_by_other">Another launcher</string>
+    <string name="fact_certificate">Certificate SHA-256</string>
+    <string name="details_launcher">Launcher</string>
+    <string name="fact_launcher">Version</string>
+    <string name="fact_repository">Repository</string>
+    <string name="fact_update_size">Download size</string>
+    <string name="fact_released">Released</string>
+    <string name="app_settings_body">Storage, notifications and permissions</string>
+    <string name="copy_all_body">As a text, for someone who helps you</string>
+
+    <!-- Settings -->
+    <string name="settings_general">General</string>
+    <string name="language">Language</string>
+    <string name="language_phone">Same as the phone</string>
+    <string name="setting_black">Black background</string>
+    <string name="setting_black_body">Pure black instead of matte black. Saves battery on OLED screens.</string>
+    <string name="setting_confirm">Ask before reinstalling</string>
+    <string name="setting_confirm_body">When the installed version is the newest one already</string>
+    <string name="setting_check">Check when the launcher opens</string>
+    <string name="setting_check_body">At most every 15 minutes</string>
+    <string name="setting_notify">Notify me about updates</string>
+    <string name="setting_notify_body">Looks once a day, also while the launcher is closed</string>
+    <string name="setting_updates">Versions and release notes</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="setting_mobile_data">Ask before using mobile data</string>
+    <string name="setting_mobile_data_body">Discord is about 200 MB</string>
+    <string name="setting_tries">When the connection breaks</string>
+    <string name="setting_tries_body">How often a download tries again on its own. Whatever is there already is kept either way.</string>
+    <string name="tries_none">Stop, and let me decide</string>
+    <string name="tries_some">Try again %1$d times</string>
+    <string name="setting_details">Show technical details</string>
+    <string name="setting_details_body">Opens them right away on the installation screen</string>
+    <string name="setting_clear">Downloaded Discord files</string>
+    <string name="setting_clear_body">%1$s. The next update has less to download with them.</string>
+    <string name="setting_clear_empty">Nothing is kept</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="setting_files">Use your own Discord files</string>
+    <string name="setting_files_body">For when the download doesn\'t work. They have to be the original files of Discord %1$s, as APKs or as an .apks, .apkm or .xapk archive.</string>
+    <string name="diagnostics_body">Phone, servers and log</string>
+    <string name="settings_about">About</string>
+    <string name="support_body">On Discord</string>
+    <string name="licenses">Licenses</string>
+    <string name="licenses_body">LSPatch, Reseam and Montserrat</string>
+    <string name="licenses_text">Veylcord and LSPatch: GPL-3.0\n\nPatch engine: Copyright (C) 2026 Cossale and Reseam contributors, AGPL-3.0\n\nMontserrat, the typeface of the titles:\n\n%1$s</string>
     <string name="footer">Launcher %1$s, made by @emirassn\nPatch engine: Copyright (C) 2026 Cossale and Reseam contributors, AGPL-3.0</string>
 
+    <!-- Diagnostics -->
+    <string name="diagnostics_phone">Phone</string>
+    <string name="fact_android">Android</string>
+    <string name="fact_device">Model</string>
+    <string name="fact_processors">Processor</string>
+    <string name="fact_pages">Memory pages</string>
+    <string name="page_kilobytes">%1$d KB</string>
+    <string name="fact_space">Free space</string>
+    <string name="diagnostics_servers">Servers</string>
+    <string name="servers_body">Whether the launcher gets through to them from your network.</string>
+    <string name="server_unknown">Not checked</string>
+    <string name="server_checking">Connecting</string>
+    <string name="server_reachable">Reachable, %1$d ms</string>
+    <string name="server_unreachable">Not reachable</string>
+    <string name="diagnostics_log">Log</string>
+    <string name="log_body">What the launcher did lately. It stays on this phone until you copy it, and has nothing about you or your account in it.</string>
+    <string name="log_empty">It\'s empty.</string>
+    <string name="copy_report_body">Phone, versions, servers and log</string>
     <string name="note_page_size">This phone uses 16 KB memory pages. Veylcord isn\'t tested on those, and may not start.</string>
 
-    <string name="failure_title">That didn\'t work</string>
-    <string name="details_copied">Copied</string>
-    <string name="problem_download_unreachable">Discord couldn\'t be downloaded. Check your connection, then try again. The launcher goes on where it stopped.</string>
+    <!-- Buttons -->
+    <string name="action_install">Install Veylcord</string>
+    <string name="action_update">Update</string>
+    <string name="action_reinstall">Reinstall</string>
+    <string name="action_resume">Continue</string>
+    <string name="action_remove_and_install">Remove and install</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_open">Open</string>
+    <string name="action_open_app">Open Veylcord</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_remove_app">Remove Veylcord</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_home">Back</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_ask_again">Ask me again</string>
+    <string name="action_show">Show</string>
+    <string name="action_show_run">Show the installation</string>
+    <string name="action_show_question">Show the question</string>
+    <string name="action_copy_details">Copy details</string>
+    <string name="action_copy_all">Copy everything</string>
+    <string name="action_close">Close</string>
+    <string name="action_download">Download</string>
+    <string name="action_check">Check now</string>
+    <string name="action_update_launcher">Update the launcher</string>
+    <string name="action_app_settings">Android\'s app settings</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_support">Support server</string>
+    <string name="action_source">Source code</string>
+    <string name="action_clear">Delete</string>
+    <string name="action_check_servers">Check the servers</string>
+    <string name="action_show_log">Show the log</string>
+    <string name="action_clear_log">Delete the log</string>
+
+    <!-- Questions -->
+    <string name="reinstall_title">Install it again?</string>
+    <string name="reinstall_body">You have the newest version already. Installing it again helps if Veylcord doesn\'t start or behaves strangely. You stay signed in.</string>
+    <string name="reinstall_body_foreign">You have the newest version already. Installing it again helps if Veylcord doesn\'t start or behaves strangely. Android can\'t replace the app on this phone, so that one has to be removed first. The launcher asks you before that.</string>
+    <string name="mobile_data_title">Download over mobile data?</string>
+    <string name="mobile_data_body">You aren\'t on Wi-Fi. If Discord has to be downloaded, that\'s about 200 MB.</string>
+    <string name="remove_title">Remove Veylcord?</string>
+    <string name="remove_body">This signs you out of it, and deletes its settings and plugins on this phone. Your Discord account and messages stay.</string>
+    <string name="discard_title">Delete the prepared files?</string>
+    <string name="discard_body">The launcher has to prepare them again for the next installation. What is installed stays as it is.</string>
+    <string name="clear_title">Delete the downloaded files?</string>
+    <string name="clear_body">The launcher has to download Discord again for the next installation. What is installed stays as it is.</string>
+    <string name="notifications_title">Notifications are off</string>
+    <string name="notifications_body">Android doesn\'t let the launcher show notifications. You can allow them in the settings.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel">Updates</string>
+    <string name="notification_veylcord">Veylcord %1$s is available</string>
+    <string name="notification_launcher">Launcher %1$s is available</string>
+    <string name="notification_body">See what is new</string>
+
+    <!-- Amounts -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="seconds">%1$d s</string>
+    <string name="minutes_seconds">%1$d min %2$d s</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="copied">Copied</string>
+
+    <!-- Problems, with what the user can do about them -->
+    <string name="problem_download_unreachable">Discord couldn\'t be downloaded. Check your connection, then try again. The launcher continues where it stopped.</string>
     <string name="problem_download_missing">The download servers don\'t have this Discord version at the moment. Try again later, or choose your own files in the settings.</string>
     <string name="problem_download_invalid">The downloaded file isn\'t an original Discord, so the launcher didn\'t use it. Try again later, or choose your own files in the settings.</string>
+    <string name="problem_no_access">The launcher can\'t open the files that you chose. Choose them again in the settings.</string>
     <string name="problem_not_an_apk">This file isn\'t an app. Choose an .apk, .apks, .apkm or .xapk file with Discord.</string>
     <string name="problem_not_discord">This file has another app, not Discord.</string>
     <string name="problem_not_official">This Discord isn\'t signed by Discord, so someone may have changed it. Choose an original file.</string>

@@ -42,7 +42,7 @@ internal fun readTarget(patches: File, publicKey: String): DiscordVersion = engi
 
 /**
  * Makes a Discord with Veylcord out of [discord], its original APKs with the base APK first, and signs it with [key].
- * Leaves out what a phone with [abis] doesn't need. [onProgress] gets how much is done, from 0 to 1.
+ * Leaves out what a phone with [abis] doesn't need. [onStep] gets how many steps are over, and how many there are.
  * The results are in [output]. Can't be interrupted.
  */
 internal fun patch(
@@ -51,7 +51,7 @@ internal fun patch(
     key: SigningKey,
     abis: List<String>,
     output: File,
-    onProgress: (Float) -> Unit,
+    onStep: (Int, Int) -> Unit,
 ): List<File> {
     val log = mutableListOf<String>()
     val request = PatchRequest(
@@ -74,7 +74,7 @@ internal fun patch(
         return engine {
             val outcome = app.reseam.sdk.patch(request) { event ->
                 when (event) {
-                    is RunEvent.PhaseStarted -> onProgress(event.phase.ordinal.toFloat() / PatchPhase.entries.size)
+                    is RunEvent.PhaseStarted -> onStep(event.phase.ordinal, PatchPhase.entries.size)
                     is RunEvent.PatchLog -> if (event.field0.level != LogLevel.DEBUG) log += event.field0.message
                     is RunEvent.PatchFinished -> log += "${event.patch.id}: ${event.status.text}"
                     else -> Unit

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in one color, for notifications -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="1080"
+        android:viewportHeight="1080">
+    <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M140,206L289.5,254.5L418.5,206L520,254.5C518.7,467.3 517.7,626 541,876.5C174.3,694.7 140.6,345.3 140,206Z"/>
+    <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M708.5,206H942C939.2,347.8 908.3,692.2 541,876.5C687.9,672.4 705.3,377.2 708.5,206Z"/>
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page">24dp</dimen>
+    <dimen name="amount">44dp</dimen>
+    <dimen name="amount_line">52dp</dimen>
+</resources>

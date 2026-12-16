@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <LinearLayout
+            style="@style/Bar"
+            android:paddingStart="@dimen/page"
+            android:paddingEnd="12dp">
+
+        <ImageView
+                android:layout_width="0dp"
+                android:layout_height="22dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/veylcord"
+                android:scaleType="fitStart"
+                android:src="@drawable/wordmark"/>
+
+        <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+            <ImageButton
+                    android:id="@+id/open_updates"
+                    style="@style/BarButton"
+                    android:contentDescription="@string/updates"
+                    android:src="@drawable/ic_updates"/>
+
+            <View
+                    android:id="@+id/badge"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="11dp"
+                    android:layout_marginEnd="11dp"
+                    android:background="@drawable/badge"
+                    android:visibility="gone"/>
+        </FrameLayout>
+
+        <ImageButton
+                android:id="@+id/open_settings"
+                style="@style/BarButton"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings"/>
+    </LinearLayout>
+
+    <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+        <app.veylcord.launcher.ui.Column
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingBottom="24dp">
+
+            <LinearLayout
+                    style="@style/Page"
+                    android:layout_marginTop="@dimen/mark_top"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                <app.veylcord.launcher.ui.MarkView
+                        android:id="@+id/mark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/mark_home"/>
+
+                <TextView
+                        android:id="@+id/amount"
+                        style="@style/Text.Value.Live.Large"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:maxLines="1"/>
+            </LinearLayout>
+
+            <TextView
+                    android:id="@+id/headline"
+                    style="@style/Page.Headline"
+                    android:layout_marginTop="24dp"
+                    android:accessibilityHeading="true"
+                    android:accessibilityLiveRegion="polite"/>
+
+            <TextView
+                    android:id="@+id/summary"
+                    style="@style/Page.Body"
+                    android:layout_marginTop="8dp"/>
+
+            <app.veylcord.launcher.ui.ProgressLine
+                    android:id="@+id/progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/page"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="@dimen/page"
+                    android:visibility="gone"/>
+
+            <app.veylcord.launcher.ui.StatusView
+                    android:id="@+id/status"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="16dp"/>
+
+            <include
+                    android:id="@+id/notice"
+                    layout="@layout/notice"/>
+
+            <app.veylcord.launcher.ui.VersionTable
+                    android:id="@+id/versions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:paddingStart="@dimen/page"
+                    android:paddingEnd="@dimen/page"/>
+
+            <include layout="@layout/line"/>
+
+            <LinearLayout
+                    android:id="@+id/facts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/updated"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_updated"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_size"/>
+            </LinearLayout>
+
+            <include
+                    android:id="@+id/actions_line"
+                    layout="@layout/line"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/updates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/updates"
+                    app:trailing="next"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/details"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:body="@string/details_body"
+                    app:title="@string/details"
+                    app:trailing="next"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/keep"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:body="@string/keep_body"/>
+
+            <app.veylcord.launcher.ui.RowView
+                    android:id="@+id/remove"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/action_remove_app"/>
+
+            <TextView
+                    android:id="@+id/page_size"
+                    style="@style/Page.Meta"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/note_page_size"
+                    android:visibility="gone"/>
+        </app.veylcord.launcher.ui.Column>
+    </ScrollView>
+
+    <FrameLayout
+            android:id="@+id/dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/dock">
+
+        <app.veylcord.launcher.ui.ButtonBar
+                android:id="@+id/buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingStart="@dimen/page"
+                android:paddingTop="@dimen/dock_top"
+                android:paddingEnd="@dimen/page"
+                android:paddingBottom="@dimen/dock_bottom">
+
+            <Button
+                    android:id="@+id/main"
+                    style="@style/Button.Primary"/>
+
+            <Button
+                    android:id="@+id/second"
+                    style="@style/Button"/>
+        </app.veylcord.launcher.ui.ButtonBar>
+    </FrameLayout>
+</LinearLayout>

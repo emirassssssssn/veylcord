@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical">
+
+    <include layout="@layout/bar"/>
+
+    <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+        <app.veylcord.launcher.ui.Column
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingBottom="24dp">
+
+            <LinearLayout
+                    style="@style/Page"
+                    android:layout_marginTop="@dimen/mark_top"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                <app.veylcord.launcher.ui.MarkView
+                        android:id="@+id/mark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/mark_install"/>
+
+                <TextView
+                        android:id="@+id/amount"
+                        style="@style/Text.Value.Live.Large"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:maxLines="1"/>
+            </LinearLayout>
+
+            <TextView
+                    android:id="@+id/headline"
+                    style="@style/Page.Headline"
+                    android:layout_marginTop="28dp"
+                    android:accessibilityHeading="true"
+                    android:accessibilityLiveRegion="polite"/>
+
+            <TextView
+                    android:id="@+id/summary"
+                    style="@style/Page.Body"
+                    android:layout_marginTop="6dp"/>
+
+            <app.veylcord.launcher.ui.ProgressLine
+                    android:id="@+id/progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/page"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginEnd="@dimen/page"/>
+
+            <LinearLayout
+                    android:id="@+id/numbers"
+                    style="@style/Page"
+                    android:layout_marginTop="16dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.4"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/received"
+                            style="@style/Text.Value.Live"/>
+
+                    <TextView
+                            style="@style/Text.Meta"
+                            android:text="@string/number_received"/>
+                </LinearLayout>
+
+                <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/speed"
+                            style="@style/Text.Value.Live"/>
+
+                    <TextView
+                            style="@style/Text.Meta"
+                            android:text="@string/number_speed"/>
+                </LinearLayout>
+
+                <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="0.8"
+                        android:orientation="vertical">
+
+                    <TextView
+                            android:id="@+id/remaining"
+                            style="@style/Text.Value.Live"/>
+
+                    <TextView
+                            style="@style/Text.Meta"
+                            android:text="@string/number_remaining"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <app.veylcord.launcher.ui.StageList
+                    android:id="@+id/stages"
+                    style="@style/Page"
+                    android:layout_marginTop="28dp"/>
+
+            <include
+                    layout="@layout/line"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="@dimen/page"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginEnd="@dimen/page"/>
+
+            <app.veylcord.launcher.ui.ExpandRow
+                    android:id="@+id/expand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:title="@string/technical_details"/>
+
+            <LinearLayout
+                    android:id="@+id/facts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_operation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_operation"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_file"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_file"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_host"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_host"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_received"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_received"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_total"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_total"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_speed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/number_speed"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_verification"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_verification"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_started"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:title="@string/fact_started"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_directory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_directory"/>
+
+                <app.veylcord.launcher.ui.FactView
+                        android:id="@+id/fact_error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:copyable="true"
+                        app:title="@string/fact_error"/>
+            </LinearLayout>
+        </app.veylcord.launcher.ui.Column>
+    </ScrollView>
+
+    <FrameLayout
+            android:id="@+id/dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/dock">
+
+        <app.veylcord.launcher.ui.ButtonBar
+                android:id="@+id/buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingStart="@dimen/page"
+                android:paddingTop="@dimen/dock_top"
+                android:paddingEnd="@dimen/page"
+                android:paddingBottom="@dimen/dock_bottom">
+
+            <Button
+                    android:id="@+id/main"
+                    style="@style/Button.Primary"/>
+
+            <Button
+                    android:id="@+id/second"
+                    style="@style/Button"/>
+        </app.veylcord.launcher.ui.ButtonBar>
+    </FrameLayout>
+</LinearLayout>

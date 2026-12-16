@@ -83,8 +83,8 @@ class ReleaseTest {
 
     @Test
     fun `addresses have to be HTTPS`() {
-        assertInvalid { openHttps("http://example.com/update.json") }
-        assertInvalid { openHttps("file:/update.json") }
+        assertInvalid { https.open("http://example.com/update.json") }
+        assertInvalid { https.open("file:/update.json") }
     }
 
     @Test

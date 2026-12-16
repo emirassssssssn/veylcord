@@ -43,7 +43,7 @@ class PartsStoreTest {
 
     private fun assertInvalid(update: Update.Parts) {
         val store = store()
-        val failure = assertFailsWith<ProblemException> { store.download(update) {} }
+        val failure = assertFailsWith<ProblemException> { store.download(update) { _, _ -> } }
         assertEquals(Problem.UPDATE_INVALID, failure.problem, failure.message)
         assertEquals(10300, store.current().moduleInfo.versionCode)
         assertEquals(10300, store().current().moduleInfo.versionCode)
@@ -66,12 +66,14 @@ class PartsStoreTest {
     @Test
     fun `an update is used until the launcher has something newer`() {
         val store = store()
-        val progress = mutableListOf<Float>()
-        store.download(update(), progress::add)
+        val progress = mutableListOf<Pair<String, Long>>()
+        val update = update()
+        store.download(update) { file, bytes -> progress += file to bytes }
         assertEquals(10400, store.current().moduleInfo.versionCode)
         assertEquals(10400, store().current().moduleInfo.versionCode)
-        assertEquals(progress.sorted(), progress)
-        assertEquals(1f, progress.last())
+        assertEquals(listOf(PartsStore.MODULE, PartsStore.PATCHES), progress.map { it.first }.distinct())
+        assertEquals(progress.map { it.second }.sorted(), progress.map { it.second })
+        assertEquals(update.size, progress.last().second)
 
         val newer = PartsStore(File(root, "parts"), signer.certificate, "2", server.open) {
             (if (it == "veylcord.apk") module(10500) else patches).inputStream()
