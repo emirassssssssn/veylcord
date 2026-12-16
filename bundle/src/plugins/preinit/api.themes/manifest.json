@@ -1,0 +1,17 @@
+{
+  "id": "veylcord.api.themes",
+  "name": "Themes API",
+  "description": "This feature requires an update to be installed.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [
+      { "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }
+    ]
+  },
+  "icon": "PaintPaletteIcon",
+  "version": "0.0.0",
+  "enabledByDefault": true,
+  "defaultSource": true,
+  "api": true
+}

@@ -1,0 +1,15 @@
+{
+  "id": "veylcord.logging",
+  "name": "Logging",
+  "description": "Logs assisting Veylcord developers.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "PaperIcon",
+  "enabledByDefault": true,
+  "build": {
+    "devOnly": true
+  }
+}

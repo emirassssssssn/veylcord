@@ -1,0 +1,16 @@
+// SPDX-FileCopyrightText: 2026 Cossale <hello@auna.li>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package app.veylcord.patches.discord
+
+import app.reseam.patch.patch
+
+val enableDebugging = patch(PatchStrings.debugging) {
+    description(PatchStrings.debuggingDescription)
+    compatibleWith(DISCORD)
+    enabledByDefault(false)
+
+    execute {
+        manifest.edit { findByTag("application").single()["android:debuggable"] = "true" }
+    }
+}

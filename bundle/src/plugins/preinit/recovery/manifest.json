@@ -1,0 +1,15 @@
+{
+  "id": "veylcord.recovery",
+  "name": "Recovery",
+  "description": "Handles errors and provides troubleshooting options for Veylcord.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "ShieldIcon",
+  "essential": true,
+  "dependencies": {
+    "veylcord.settings": {}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "include": [
+    ".",
+    "../lib",
+    "../types/*.d.ts",
+    // Declares `plugin`, `veylcord`
+    "../types/globals.consumers.ts",
+    "../node_modules/@types/node/util.d.ts",
+    "../node_modules/react-native/types/index.d.ts"
+  ],
+  "exclude": ["../lib/**/*.test.ts"]
+}

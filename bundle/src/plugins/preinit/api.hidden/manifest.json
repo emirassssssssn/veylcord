@@ -1,0 +1,12 @@
+{
+  "id": "veylcord.api.hidden",
+  "name": "Developer Mode",
+  "description": "Exposes internal Veylcord APIs for debugging.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "WrenchIcon",
+  "enabledByDefault": "dev"
+}

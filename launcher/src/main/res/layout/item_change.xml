@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              style="@style/Item">
+
+    <TextView
+            android:id="@+id/change_title"
+            style="@style/ItemTitle"/>
+
+    <TextView
+            android:id="@+id/change_details"
+            style="@style/ItemBody"/>
+</LinearLayout>

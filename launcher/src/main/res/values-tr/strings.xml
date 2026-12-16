@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Veylcord Launcher</string>
+
+    <string name="home">Ana sayfa</string>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+
+    <string name="current">Kurulu: Discord %1$s, Veylcord %2$s</string>
+    <string name="current_none">Kurulu değil</string>
+    <string name="target">En yeni: Discord %1$s, Veylcord %2$s</string>
+
+    <string name="body_not_installed">Launcher, Discord\'u indirir (yaklaşık 200 MB), Veylcord\'u ekler ve kurar. İkinci bir uygulama olarak kurulur, yani kendi Discord\'un olduğu gibi kalır.</string>
+    <string name="body_outdated">Daha yeni bir sürüm var. Oturumun açık kalır.</string>
+    <string name="body_ready">Her şey hazır. Android senden onay isteyecek.</string>
+    <string name="body_needs_removal">Her şey hazır, ama Android bu telefondaki Veylcord\'un üzerine kuramıyor. Önce onun kaldırılması gerekiyor. Bu, oradaki oturumunu kapatır, ayarlarını ve eklentilerini bu telefondan siler. Discord hesabın ve mesajların kalır.</string>
+
+    <string name="step_checking">Güncellemelere bakılıyor</string>
+    <string name="step_updating">Güncelleme indiriliyor</string>
+    <string name="step_downloading">Discord indiriliyor</string>
+    <string name="step_reading">Discord dosyaları denetleniyor</string>
+    <string name="step_patching">Veylcord ekleniyor</string>
+    <string name="step_removing">Android\'in kaldırması bekleniyor</string>
+    <string name="step_installing">Android\'in kurması bekleniyor</string>
+    <string name="work_download">Dosya %1$d/%2$d: %3$s / %4$s</string>
+    <string name="work_keep_open">Launcher\'ı açık tut.</string>
+
+    <string name="action_install">Yükle</string>
+    <string name="action_update">Güncelle</string>
+    <string name="action_reinstall">Yeniden yükle</string>
+    <string name="action_remove_and_install">Kaldır ve yükle</string>
+    <string name="action_discard">Hazırlanan dosyaları sil</string>
+    <string name="action_open">Aç</string>
+    <string name="action_info">Bilgi</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_copy_details">Ayrıntıları kopyala</string>
+    <string name="action_close">Kapat</string>
+
+    <string name="remove_title">Veylcord kaldırılsın mı?</string>
+    <string name="remove_body">Bu, oradaki oturumunu kapatır, ayarlarını ve eklentilerini bu telefondan siler. Discord hesabın ve mesajların kalır.</string>
+
+    <string name="launcher_update">Launcher %1$s çıktı</string>
+    <string name="launcher_update_body">Önce bunu kur. En yeni Veylcord onunla birlikte gelir.</string>
+    <string name="action_update_launcher">Launcher\'ı güncelle</string>
+
+    <string name="changes">Son değişiklikler</string>
+    <string name="change_details">%1$s, %3$s, %2$s</string>
+
+    <string name="action_check">Güncellemelere bak</string>
+    <string name="up_to_date">Her şey güncel</string>
+    <string name="update_found">Ana sayfada bir güncelleme hazır</string>
+    <string name="check_failed">Güncellemelere bakılamadı</string>
+    <string name="choose_title">Kendi Discord dosyalarını kullan</string>
+    <string name="choose_body">İndirme çalışmadığında işe yarar. Discord %1$s sürümünün özgün dosyaları olmalı: APK\'lar ya da bir .apks, .apkm veya .xapk arşivi.</string>
+    <string name="action_choose">Dosya seç</string>
+    <string name="clear_title">İndirilen Discord dosyaları</string>
+    <string name="clear_body">%1$s. Launcher bunları saklar, böylece sonraki güncellemede daha az indirir.</string>
+    <string name="action_clear">Sil</string>
+    <string name="action_support">Destek sunucusu</string>
+    <string name="action_source">Kaynak kodu</string>
+    <string name="footer">Launcher %1$s, yapan: @emirassn\nYama motoru: Copyright (C) 2026 Cossale and Reseam contributors, AGPL-3.0</string>
+
+    <string name="note_page_size">Bu telefon 16 KB bellek sayfaları kullanıyor. Veylcord bunlarda denenmedi ve açılmayabilir.</string>
+
+    <string name="failure_title">Olmadı</string>
+    <string name="details_copied">Kopyalandı</string>
+    <string name="problem_download_unreachable">Discord indirilemedi. Bağlantını kontrol edip yeniden dene. Launcher kaldığı yerden devam eder.</string>
+    <string name="problem_download_missing">İndirme sunucularında bu Discord sürümü şu an yok. Daha sonra yeniden dene ya da ayarlardan kendi dosyalarını seç.</string>
+    <string name="problem_download_invalid">İndirilen dosya özgün bir Discord değil, bu yüzden launcher onu kullanmadı. Daha sonra yeniden dene ya da ayarlardan kendi dosyalarını seç.</string>
+    <string name="problem_not_an_apk">Bu dosya bir uygulama değil. İçinde Discord olan bir .apk, .apks, .apkm veya .xapk dosyası seç.</string>
+    <string name="problem_not_discord">Bu dosyada Discord değil, başka bir uygulama var.</string>
+    <string name="problem_not_official">Bu Discord\'un imzası Discord\'a ait değil, yani biri onu değiştirmiş olabilir. Özgün bir dosya seç.</string>
+    <string name="problem_no_base">Discord\'un bir parçası eksik. Ana APK\'yı bütün parçalarıyla birlikte ya da hepsini içeren tek bir arşivi seç.</string>
+    <string name="problem_wrong_version">Bu dosyalar başka bir Discord sürümünden. Launcher\'a tam olarak ana sayfada yazan sürüm gerekiyor.</string>
+    <string name="problem_no_space">Yeterli boş yer yok. Yaklaşık 1 GB yer açıp yeniden dene.</string>
+    <string name="problem_patch_failed">Veylcord, Discord\'a eklenemedi.</string>
+    <string name="problem_launcher_too_old">Bu Veylcord sürümü daha yeni bir launcher istiyor. Önce launcher\'ı güncelle.</string>
+    <string name="problem_install_aborted">İptal edildi. İstediğin zaman yeniden deneyebilirsin.</string>
+    <string name="problem_install_blocked">Bu telefon, launcher\'ın uygulama kurmasına izin vermiyor. Bir yönetici ya da güvenlik uygulaması engellemiş olabilir.</string>
+    <string name="problem_install_conflict">Başka bir Veylcord engel oluyor. Başka bir kullanıcıda, iş profilinde ya da ikinci alanda hâlâ kurulu olup olmadığına bak.</string>
+    <string name="problem_install_incompatible">Bu Discord bu telefona uymuyor.</string>
+    <string name="problem_install_failed">Android kurulumu yapamadı.</string>
+    <string name="problem_remove_failed">Android eski Veylcord\'u kaldıramadı. Ayarlardan kaldırıp geri dön.</string>
+    <string name="problem_update_unreachable">Güncelleme sunucusuna ulaşılamıyor. Bağlantını kontrol edip yeniden dene.</string>
+    <string name="problem_update_invalid">Güncelleme denetimlerden geçmedi, bu yüzden launcher onu kullanmadı.</string>
+    <string name="problem_unexpected">Beklenmeyen bir şey oldu.</string>
+</resources>

@@ -1,0 +1,10 @@
+Package: app.veylcord.tweak
+Name: VeylcordTweak
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: A tweak to inject Veylcord into Discord
+Maintainer: emirassn
+Author: emirassn
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
+Conflicts: app.enmity, mod.vendetta, app.unbound, com.cloudysnow.btloader, app.pyoncord, cocobo1.kettu.tweak, dev.raincord.tweak, app.valenced.tweak

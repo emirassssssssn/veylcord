@@ -1,0 +1,13 @@
+{
+  "id": "veylcord.no-reply-mention",
+  "name": "No Reply Mention",
+  "description": "Starts replies with the mention turned off. You can still turn it on for each reply.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [
+      { "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }
+    ]
+  },
+  "icon": "AtIcon"
+}

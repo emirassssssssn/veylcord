@@ -1,0 +1,12 @@
+{
+  "id": "veylcord.settings",
+  "name": "Settings",
+  "description": "Settings UI for Veylcord.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "SettingsIcon",
+  "essential": true
+}

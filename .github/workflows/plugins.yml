@@ -1,0 +1,58 @@
+name: Plugins
+
+# Publishes the plugins in bundle/plugins as a plugin repository, see docs/plugins.md
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # The address of the repository contains it, so it has to stay the same.
+  TAG: plugins
+
+jobs:
+  publish:
+    name: Build & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: bundle/.dvmrc
+          cache: true
+          cache-hash: ${{ hashFiles('bundle/deno.lock') }}
+
+      - name: Build
+        working-directory: bundle
+        run: |
+          deno install --frozen
+          deno x tsc --noEmit -p plugins
+          deno run plugins --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
+
+      - name: Publish
+        working-directory: bundle/dist/plugins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The launcher reads the latest release, so this one must never be it.
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --latest=false \
+              --title "Plugins" --notes "Add this release's index.json as a plugin repository in Veylcord."
+          fi
+          # The index comes last, so it never names a file that is still missing.
+          gh release upload "$TAG" ./*.zip --clobber
+          gh release upload "$TAG" index.json --clobber

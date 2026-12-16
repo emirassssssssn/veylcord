@@ -1,0 +1,13 @@
+{
+  "id": "veylcord.clean-links",
+  "name": "Clean Links",
+  "description": "Removes tracking parameters from links in messages you send.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [
+      { "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }
+    ]
+  },
+  "icon": "LinkIcon"
+}

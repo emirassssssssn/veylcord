@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uygulama adını değiştir</string>
+    <string name="app_name_description">Discord\'u uygulama listesinde ve Android ayarlarında başka bir adla gösterir.</string>
+    <string name="app_name_option">Uygulama adı</string>
+    <string name="app_name_option_description">Uygulama listesinde görünen ad.</string>
+
+    <string name="debugging">Hata ayıklamayı aç</string>
+    <string name="debugging_description">Discord\'u hata ayıklanabilir yapar. Böylece adb ve hata ayıklayıcılar root olmadan çalışır.</string>
+
+    <string name="icon">Veylcord simgesi</string>
+    <string name="icon_description">Discord\'un uygulama simgesinin yerine Veylcord\'un simgesini koyar.</string>
+
+    <string name="package_name">Paket adını değiştir</string>
+    <string name="package_name_description">Discord\'u kendi paket adıyla kurar. Böylece asıl uygulamayla yan yana çalışır.</string>
+    <string name="package_name_option">Paket adı</string>
+    <string name="package_name_option_description">Discord\'un kurulacağı paket adı.</string>
+
+    <string name="veylcord_description">Veylcord\'u ve eklentilerini Discord\'a yükler.</string>
+    <string name="veylcord_module">Veylcord Xposed modülü</string>
+    <string name="veylcord_module_description">Yüklenecek Veylcord Xposed modülünün APK dosyası.</string>
+</resources>

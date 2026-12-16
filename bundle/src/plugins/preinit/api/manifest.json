@@ -1,0 +1,13 @@
+{
+  "id": "veylcord.api",
+  "name": "Plugin API",
+  "description": "Provides the Veylcord plugin API.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "PollsIcon",
+  "essential": true,
+  "api": true
+}

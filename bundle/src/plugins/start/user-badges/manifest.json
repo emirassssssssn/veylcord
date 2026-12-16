@@ -1,0 +1,14 @@
+{
+  "id": "veylcord.user-badges",
+  "name": "User Badges",
+  "description": "Badges for the Veylcord team.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [
+      { "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }
+    ]
+  },
+  "icon": "ShieldUserIcon",
+  "essential": true
+}

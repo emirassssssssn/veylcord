@@ -1,0 +1,15 @@
+{
+  "id": "veylcord.settings.plugins",
+  "name": "Plugin Settings",
+  "description": "Plugin management UI for Veylcord.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "PuzzlePieceIcon",
+  "essential": true,
+  "dependencies": {
+    "veylcord.settings": {}
+  }
+}

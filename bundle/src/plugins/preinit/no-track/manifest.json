@@ -1,0 +1,12 @@
+{
+  "id": "veylcord.no-track",
+  "name": "No Track",
+  "description": "Disables Discord and Sentry analytics.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [{ "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }]
+  },
+  "icon": "AnalyticsIcon",
+  "enabledByDefault": true
+}

@@ -1,0 +1,81 @@
+name: Check plugins
+
+# Checks plugins in pull requests against the rules in CONTRIBUTING.md
+on:
+  # Never pull_request_target, which would give code from strangers access to this repository.
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs for every pull request, so branch protection can require it.
+  check:
+    name: Check plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The merge commit, and the commit of the target branch before it
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Look for changed plugins
+        id: changes
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- bundle/plugins bundle/scripts/external-plugins; then
+            echo "This change has no plugins." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Deno
+        if: steps.changes.outputs.found
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: bundle/.dvmrc
+          cache: true
+          cache-hash: ${{ hashFiles('bundle/deno.lock') }}
+
+      - name: Install
+        id: install
+        if: steps.changes.outputs.found
+        working-directory: bundle
+        run: deno install --frozen
+
+      - name: Check the rules
+        if: steps.changes.outputs.found
+        working-directory: bundle
+        run: |
+          status=0
+          deno run plugins:check --base HEAD^1 || status=$?
+          if [ -f dist/plugin-check.md ]; then
+            cat dist/plugin-check.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $status
+
+      # Also after a problem above, so the author sees everything at once
+      - name: Check the types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: bundle
+        run: deno x tsc --noEmit -p plugins
+
+      - name: Build
+        if: steps.changes.outputs.found
+        working-directory: bundle
+        run: deno run plugins
+
+      # For trying them on a phone before the merge
+      - name: Upload plugins
+        if: steps.changes.outputs.found
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugins
+          path: bundle/dist/plugins/*.zip
+          if-no-files-found: ignore

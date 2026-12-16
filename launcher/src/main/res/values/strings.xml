@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Veylcord Launcher</string>
+    <string name="veylcord" translatable="false">Veylcord</string>
+
+    <string name="home">Home</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+
+    <string name="current">Installed: Discord %1$s, Veylcord %2$s</string>
+    <string name="current_none">Not installed</string>
+    <string name="target">Newest: Discord %1$s, Veylcord %2$s</string>
+
+    <string name="body_not_installed">The launcher downloads Discord (about 200 MB), adds Veylcord, and installs it. It becomes a second app, so your own Discord stays as it is.</string>
+    <string name="body_outdated">There\'s a newer version. You stay signed in.</string>
+    <string name="body_ready">Everything is ready. Android asks you to confirm.</string>
+    <string name="body_needs_removal">Everything is ready, but Android can\'t replace the Veylcord on this phone, so it has to be removed first. That signs you out of it, and deletes its settings and plugins on this phone. Your Discord account and messages stay.</string>
+
+    <string name="step_checking">Looking for updates</string>
+    <string name="step_updating">Downloading the update</string>
+    <string name="step_downloading">Downloading Discord</string>
+    <string name="step_reading">Checking the Discord files</string>
+    <string name="step_patching">Adding Veylcord</string>
+    <string name="step_removing">Waiting for Android to remove it</string>
+    <string name="step_installing">Waiting for Android to install it</string>
+    <string name="work_download">File %1$d of %2$d: %3$s of %4$s</string>
+    <string name="work_keep_open">Keep the launcher open.</string>
+
+    <string name="action_install">Install</string>
+    <string name="action_update">Update</string>
+    <string name="action_reinstall">Install again</string>
+    <string name="action_remove_and_install">Remove and install</string>
+    <string name="action_discard">Delete the prepared files</string>
+    <string name="action_open">Open</string>
+    <string name="action_info">Info</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_copy_details">Copy details</string>
+    <string name="action_close">Close</string>
+
+    <string name="remove_title">Remove Veylcord?</string>
+    <string name="remove_body">This signs you out of it, and deletes its settings and plugins on this phone. Your Discord account and messages stay.</string>
+
+    <string name="launcher_update">Launcher %1$s is available</string>
+    <string name="launcher_update_body">Install it first. It brings the newest Veylcord with it.</string>
+    <string name="action_update_launcher">Update the launcher</string>
+
+    <string name="changes">Latest changes</string>
+    <string name="change_details">%1$s, %3$s, %2$s</string>
+
+    <string name="action_check">Look for updates</string>
+    <string name="up_to_date">Everything is up to date</string>
+    <string name="update_found">An update is ready on the home screen</string>
+    <string name="check_failed">Couldn\'t look for updates</string>
+    <string name="choose_title">Use your own Discord files</string>
+    <string name="choose_body">For when the download doesn\'t work. They have to be the original files of Discord %1$s: APKs, or an .apks, .apkm or .xapk archive.</string>
+    <string name="action_choose">Choose files</string>
+    <string name="clear_title">Downloaded Discord files</string>
+    <string name="clear_body">%1$s. The launcher keeps them, so the next update has less to download.</string>
+    <string name="action_clear">Delete them</string>
+    <string name="action_support">Support server</string>
+    <string name="action_source">Source code</string>
+    <string name="footer">Launcher %1$s, made by @emirassn\nPatch engine: Copyright (C) 2026 Cossale and Reseam contributors, AGPL-3.0</string>
+
+    <string name="note_page_size">This phone uses 16 KB memory pages. Veylcord isn\'t tested on those, and may not start.</string>
+
+    <string name="failure_title">That didn\'t work</string>
+    <string name="details_copied">Copied</string>
+    <string name="problem_download_unreachable">Discord couldn\'t be downloaded. Check your connection, then try again. The launcher goes on where it stopped.</string>
+    <string name="problem_download_missing">The download servers don\'t have this Discord version at the moment. Try again later, or choose your own files in the settings.</string>
+    <string name="problem_download_invalid">The downloaded file isn\'t an original Discord, so the launcher didn\'t use it. Try again later, or choose your own files in the settings.</string>
+    <string name="problem_not_an_apk">This file isn\'t an app. Choose an .apk, .apks, .apkm or .xapk file with Discord.</string>
+    <string name="problem_not_discord">This file has another app, not Discord.</string>
+    <string name="problem_not_official">This Discord isn\'t signed by Discord, so someone may have changed it. Choose an original file.</string>
+    <string name="problem_no_base">A part of Discord is missing. Choose the base APK together with all of its splits, or one archive that has them.</string>
+    <string name="problem_wrong_version">These files are from another Discord version. The launcher needs exactly the one that the home screen shows.</string>
+    <string name="problem_no_space">There isn\'t enough free space. Make about 1 GB of room, then try again.</string>
+    <string name="problem_patch_failed">Veylcord couldn\'t be added to Discord.</string>
+    <string name="problem_launcher_too_old">This version of Veylcord needs a newer launcher. Update the launcher first.</string>
+    <string name="problem_install_aborted">It was canceled. You can try again at any time.</string>
+    <string name="problem_install_blocked">This phone doesn\'t let the launcher install apps. An administrator or a security app may have blocked it.</string>
+    <string name="problem_install_conflict">Another Veylcord is in the way. Check if it\'s still installed for another user, or in a work profile or second space.</string>
+    <string name="problem_install_incompatible">This Discord doesn\'t fit this phone.</string>
+    <string name="problem_install_failed">Android couldn\'t install it.</string>
+    <string name="problem_remove_failed">Android couldn\'t remove the old Veylcord. Remove it in the settings, then come back.</string>
+    <string name="problem_update_unreachable">The update server can\'t be reached. Check your connection, then try again.</string>
+    <string name="problem_update_invalid">The update didn\'t pass the checks, so the launcher didn\'t use it.</string>
+    <string name="problem_unexpected">Something unexpected happened.</string>
+</resources>

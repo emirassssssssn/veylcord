@@ -1,0 +1,13 @@
+{
+  "id": "veylcord.silent-typing",
+  "name": "Silent Typing",
+  "description": "Hides from others that you are typing.",
+  "author": {
+    "name": "emirassn",
+    "id": "1237835085206650953",
+    "links": [
+      { "url": "https://discord.gg/D6HCcNKWEB", "title": "Support Server" }
+    ]
+  },
+  "icon": "KeyboardIcon"
+}

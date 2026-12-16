@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.discord">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+    <permission android:name="com.discord.TEST" android:protectionLevel="signature"/>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_logo_square_canary">
+        <activity android:name="com.discord.main.MainActivity" android:label="@string/app_name" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.discord.fileprovider" android:exported="false"/>
+    </application>
+</manifest>

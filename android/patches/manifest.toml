@@ -1,0 +1,5 @@
+[bundle]
+name = "veylcord"
+author = "emirassn"
+description = "Veylcord for Discord"
+format_version = 1
