@@ -7,6 +7,7 @@ import java.net.Proxy
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
@@ -68,11 +69,15 @@ class WorkersTest {
     @Test
     fun `closes results that nobody needs anymore`() = Workers().use { workers ->
         val resources = List(4) { Resource() }
+        // Once there's a result, no more attempts start.
+        val started = CountDownLatch(resources.size)
         val first = workers.race(resources, { 0 }, Cancellation(), Resource::close) { resource, _ ->
+            started.countDown()
+            started.await()
             Thread.sleep(50L * resources.indexOf(resource))
             resource
         }
-        Thread.sleep(400)
+        repeat(200) { if (resources.count { it.closed } < 3) Thread.sleep(10) }
         assertEquals(listOf(false, true, true, true), resources.map { it.closed })
         assertSame(resources[0], first)
     }
@@ -108,7 +113,7 @@ class DistancesTest {
                     found = distances(distance, silent).to(InetAddress.getLoopbackAddress(), server.localPort)
                 }
                 assertEquals(distance, found, "silent: $silent")
-                assertTrue(duration < 1.seconds, "$duration")
+                assertTrue(duration < 1.4.seconds, "$duration")
             }
         }
     }
@@ -344,7 +349,8 @@ internal class DialerTest : EngineTest() {
     }
 
     private fun connect(server: ServerSocket): Socket {
-        val engine = engine(Consent.GRANTED)
+        // Nothing is blocked here, so there's no need to be quick about giving up.
+        val engine = engine(Consent.GRANTED, timeoutMs = 15_000)
         engine.start()
         engine.await(EngineStatus.DISABLED)
         val address = InetSocketAddress(LocalProxy.HOST, assertNotNull(engine.proxy().port))

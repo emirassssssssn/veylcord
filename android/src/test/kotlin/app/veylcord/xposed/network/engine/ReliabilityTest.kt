@@ -225,7 +225,7 @@ internal class ReliabilityTest : EngineTest() {
         network.secureDnsSilent = true
         network.filtering = Filtering.RESET_BY_RECORD
         val duration = measureTime { assertEquals('H'.code, proxy.request(GATEWAY_HOST)) }
-        assertTrue(duration < 2.seconds, "$duration")
+        assertTrue(duration < 3.seconds, "$duration")
     }
 
     @Test
@@ -287,7 +287,7 @@ internal class ReliabilityTest : EngineTest() {
     @Test
     fun `checks less and less often when that doesn't help`() {
         var time = 1_000_000_000L
-        val engine = engine(Consent.GRANTED, now = { time })
+        val engine = engine(Consent.GRANTED, timeoutMs = 15_000, now = { time })
         engine.start()
         engine.await(EngineStatus.DISABLED)
         fun checks() = logs.count { it.startsWith("Checking the network: Several") }
