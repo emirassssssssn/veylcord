@@ -22,11 +22,33 @@ internal class EngineSocket(private val strategy: Strategy, private val desync: 
         DesyncOutputStream(super.getOutputStream(), this, desync, { strategy }) { desynced = it }
 }
 
-internal class TlsConnection(private val socket: SSLSocket, private val cancellation: Cancellation) : AutoCloseable {
+internal class TlsConnection(
+    private val socket: SSLSocket,
+    private val raw: EngineSocket,
+    private var cancellation: Cancellation,
+) : AutoCloseable {
     val input: InputStream = BufferedInputStream(socket.inputStream)
     val output: OutputStream = socket.outputStream
 
-    override fun close() = cancellation.release(socket)
+    /** Puts the connection under the control of someone else. Returns false if it's too late, and the connection closed. */
+    fun handOver(to: Cancellation): Boolean {
+        val own = cancellation
+        val alive = own.keep(raw) && own.keep(socket)
+        cancellation = to
+        try {
+            to.register(raw)
+            to.register(socket)
+        } catch (_: ConnectionException) {
+            return false
+        }
+        return alive
+    }
+
+    override fun close() {
+        // In this order, as the TLS stack may otherwise wait for the server to say goodbye.
+        cancellation.release(raw)
+        cancellation.release(socket)
+    }
 }
 
 /**
@@ -82,8 +104,9 @@ internal class TlsConnector(
                 socket.startHandshake()
                 if (hostnameVerifier?.verify(host, socket.session) == false) throw SSLPeerUnverifiedException(host)
                 if (strategy != Strategy.DIRECT && !raw.desynced) throw ConnectionException(Failure.NOT_APPLIED)
-                return TlsConnection(socket, cancellation)
+                return TlsConnection(socket, raw, cancellation)
             } catch (e: Throwable) {
+                cancellation.release(raw)
                 cancellation.release(socket)
                 throw e
             }

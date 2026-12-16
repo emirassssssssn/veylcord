@@ -60,12 +60,16 @@ internal class NetworkReport(
     val secureDnsAllowed: Boolean,
     /** The [Strategy] in use. */
     val strategy: String,
+    /** Other strategies that got through on this network, the best first. */
+    val alternatives: List<String>,
     /** The DNS-over-HTTPS server in use, or null while lookups go to the system. */
     val dnsServer: String?,
     val network: String?,
     val startedAt: Long?,
     /** How long it took from the start to the first result. */
     val initDurationMs: Long?,
+    /** How long it took from the start until one of the app's connections got an answer. */
+    val firstConnectionMs: Long?,
     val checkedAt: Long?,
     val lookup: CheckReport?,
     val api: CheckReport?,
@@ -96,9 +100,11 @@ internal class NetworkReport(
         appendLine()
         line("Network", network ?: "None")
         line("Method", strategy)
+        line("Other methods that work", alternatives.joinToString().ifEmpty { "None known" })
         line("DNS", dnsServer ?: "System")
         line("App proxy", proxy.label)
-        line("Initialization", initDurationMs?.let { "$it ms" } ?: "Running")
+        line("First result", initDurationMs?.let { "$it ms after the start" } ?: "Not yet")
+        line("First connection", firstConnectionMs?.let { "$it ms after the start" } ?: "None yet")
         appendLine()
         line("DNS resolution", lookup?.text())
         line("Discord API", api?.text())

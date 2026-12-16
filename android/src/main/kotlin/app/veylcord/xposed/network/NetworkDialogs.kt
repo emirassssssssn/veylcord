@@ -26,7 +26,7 @@ internal object NetworkDialogs {
 
                 • This only changes Discord's own connections, inside this app. It isn't a VPN, and other apps aren't affected.
                 • Everything stays encrypted. Veylcord doesn't read your traffic.
-                • If this network gives wrong addresses for Discord, the names of the servers that Discord connects to are looked up at Cloudflare, Google, or AdGuard instead.
+                • The names of the servers that Discord connects to are looked up at Cloudflare, Google, or AdGuard, unless it's clear that the network gives the right addresses.
 
                 Only turn this on where you're allowed to. You can change it at any time in Settings > Veylcord > Network.
                 """.trimIndent()

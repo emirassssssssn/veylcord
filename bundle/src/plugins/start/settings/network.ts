@@ -31,11 +31,16 @@ export interface NetworkReport {
     consent: 'unasked' | 'granted' | 'denied'
     secureDnsAllowed: boolean
     strategy: string
+    /** Other methods that got through on this network, the best first. */
+    alternatives: string[]
     /** DNS-over-HTTPS server in use, or `null` while the system looks up addresses. */
     dnsServer: string | null
     network: string | null
     startedAt: number | null
+    /** Time from the start to the first result of a check. */
     initDurationMs: number | null
+    /** Time from the start until Discord's first connection got an answer. */
+    firstConnectionMs: number | null
     checkedAt: number | null
     /** Checks are `null` when they did not run. */
     lookup: NetworkCheck | null

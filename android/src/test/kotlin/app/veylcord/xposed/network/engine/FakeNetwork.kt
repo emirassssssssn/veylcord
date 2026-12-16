@@ -3,6 +3,7 @@ package app.veylcord.xposed.network.engine
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -10,6 +11,7 @@ import java.net.Socket
 import java.net.UnknownHostException
 import java.nio.file.Files
 import java.security.KeyStore
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.KeyManagerFactory
@@ -26,6 +28,15 @@ internal const val CDN_HOST = "cdn.test"
 private const val LOCALHOST = "127.0.0.1"
 private const val BLOCK_PAGE = "127.0.0.2"
 
+/** An address that's only for documentation, so nobody has it (RFC 5737). */
+internal const val NOWHERE = "192.0.2.1"
+
+/** More addresses of the same servers. */
+private val ALTERNATIVES = listOf("127.0.0.3", "127.0.0.4")
+
+/** Where the DNS-over-HTTPS server is. */
+internal const val DNS_SERVER = "127.0.0.5"
+
 /** What the equipment between the app and the servers does. */
 internal enum class Filtering {
     NONE,
@@ -36,8 +47,14 @@ internal enum class Filtering {
     /** Same, but leaves the connection hanging instead. */
     DROP_BY_RECORD,
 
+    /** Only makes them slower. */
+    DELAY_BY_RECORD,
+
     /** Also puts TLS records back together, which no strategy can get around. */
     RESET_BY_HANDSHAKE,
+
+    /** Blocks nobody, but doesn't like ClientHellos in pieces. */
+    RESET_PIECES,
 }
 
 /**
@@ -52,9 +69,46 @@ internal class FakeNetwork : AutoCloseable {
     @Volatile
     var poisonedDns = false
 
+    /** Where they lead to then. */
+    @Volatile
+    var poison = BLOCK_PAGE
+
+    /** Whether the system's lookups fail. */
+    @Volatile
+    var systemDnsDown = false
+
+    /** The block page accepts connections, and then never says a word. */
+    @Volatile
+    var silentBlockPage = false
+
+    /** How long everything takes in each direction. */
+    @Volatile
+    var latencyMs = 0L
+
+    /** Whether the servers have several addresses. */
+    @Volatile
+    var severalAddresses = false
+
+    /** Once the filter has seen a blocked name, it swallows everything to that address from then on. */
+    @Volatile
+    var punishes = false
+    private val punished = ConcurrentHashMap.newKeySet<String>()
+
+    /** This many of the next connections get lost, whatever is in them. */
+    val lost = AtomicInteger()
+
+    /** Whether the DNS-over-HTTPS server is down. */
+    @Volatile
+    var secureDnsDown = false
+
+    /** Whether it takes questions, and never answers. */
+    @Volatile
+    var secureDnsSilent = false
+
     @Volatile
     var state = NetworkState("home", "Wi-Fi", online = true, validated = true)
 
+    val connections = AtomicInteger()
     val blockedConnections = AtomicInteger()
     val secureLookups = AtomicInteger()
     val statuses = CopyOnWriteArrayList<EngineStatus>()
@@ -62,8 +116,17 @@ internal class FakeNetwork : AutoCloseable {
     private val sockets = CopyOnWriteArrayList<AutoCloseable>()
     private val server = serverContext("server").serverSocketFactory.createServerSocket(0, 50, InetAddress.getByName(LOCALHOST))
     private val filter = ServerSocket(0, 50, InetAddress.getByName(LOCALHOST))
+    private val otherFilters = (ALTERNATIVES + DNS_SERVER).map { ServerSocket(filter.localPort, 50, InetAddress.getByName(it)) }
     private val blockPage = serverContext("block-page").serverSocketFactory
         .createServerSocket(filter.localPort, 50, InetAddress.getByName(BLOCK_PAGE))
+
+    /** Whether the addresses of the servers are known without a lookup. */
+    var wellKnown = false
+
+    val endpoints get() = DiscordEndpoints(
+        API_HOST, cdnHost = CDN_HOST, port = port, domains = listOf("test"),
+        addresses = if (wellKnown) HOSTS.associateWith { listOf(LOCALHOST) } else emptyMap(),
+    )
 
     val clientSockets: SSLSocketFactory = clientContext.socketFactory
     val port get() = filter.localPort
@@ -71,17 +134,21 @@ internal class FakeNetwork : AutoCloseable {
     val environment = object : NetworkEnvironment {
         override fun currentNetwork() = state
         override fun systemLookup(host: String) = when {
-            !state.online -> throw UnknownHostException(host)
+            !state.online || systemDnsDown -> throw UnknownHostException(host)
             host == LOCALHOST -> listOf(InetAddress.getByName(host))
             host !in HOSTS -> throw UnknownHostException(host)
-            else -> listOf(InetAddress.getByName(if (poisonedDns) BLOCK_PAGE else LOCALHOST))
-        }
+            poisonedDns -> listOf(InetAddress.getByName(poison))
+            else -> addresses()
+        }.also { Thread.sleep(2 * latencyMs) }
     }
+
+    private fun addresses() =
+        (listOf(LOCALHOST) + if (severalAddresses) ALTERNATIVES else emptyList()).map(InetAddress::getByName)
 
     init {
         accept(server, ::serve)
-        accept(filter, ::filter)
-        accept(blockPage) { it.getInputStream().read() }
+        (otherFilters + filter).forEach { accept(it, ::filter) }
+        accept(blockPage) { if (silentBlockPage) Thread.sleep(60_000) else it.getInputStream().read() }
     }
 
     private fun accept(server: ServerSocket, handle: (Socket) -> Unit) {
@@ -101,6 +168,9 @@ internal class FakeNetwork : AutoCloseable {
     // region Filter
 
     private fun filter(client: Socket) {
+        connections.incrementAndGet()
+        if (lost.getAndUpdate { maxOf(it - 1, 0) } > 0) return Thread.sleep(60_000)
+        val address = client.localAddress.hostAddress
         val input = client.getInputStream()
         val seen = ByteArrayOutputStream()
 
@@ -111,35 +181,61 @@ internal class FakeNetwork : AutoCloseable {
             return input.readExactly(size).also { seen.write(it) }
         }
 
-        if (filtering != Filtering.NONE) {
+        if (filtering == Filtering.RESET_PIECES) {
+            val buffer = ByteArray(64 * 1024)
+            val size = input.read(buffer)
+            seen.write(buffer, 0, size)
+            if (address != DNS_SERVER && HOSTS.none { it in seen.toString(Charsets.ISO_8859_1) }) {
+                return client.setSoLinger(true, 0)
+            }
+        } else if (filtering != Filtering.NONE) {
             var handshake = record()
             if (filtering == Filtering.RESET_BY_HANDSHAKE) {
                 fun size() = handshake.drop(1).take(3).fold(0) { size, byte -> (size shl 8) or (byte.toInt() and 0xff) }
                 while (handshake.size < 4 || handshake.size < 4 + size()) handshake += record()
             }
             val text = handshake.toString(Charsets.ISO_8859_1)
-            if (HOSTS.any { it in text }) {
+            if (filtering == Filtering.DELAY_BY_RECORD) Thread.sleep(if (HOSTS.any { it in text }) 300 else 0)
+            else if (HOSTS.any { it in text }) {
                 blockedConnections.incrementAndGet()
+                if (punishes) punished += address
+                Thread.sleep(latencyMs)
                 if (filtering == Filtering.DROP_BY_RECORD) Thread.sleep(60_000)
                 client.setSoLinger(true, 0)
                 return
             }
+            if (address in punished) return Thread.sleep(60_000)
         }
 
         Socket(LOCALHOST, server.localPort).use { upstream ->
             sockets += upstream
             val back = thread(isDaemon = true) {
-                runCatching { upstream.getInputStream().copyTo(client.getOutputStream()) }
+                runCatching { upstream.getInputStream().delayTo(client.getOutputStream()) }
                 runCatching { client.close() }
             }
+            // Once more for the connection itself, which localhost makes right away.
+            Thread.sleep(3 * latencyMs)
             upstream.getOutputStream().write(seen.toByteArray())
-            runCatching { input.copyTo(upstream.getOutputStream()) }
+            runCatching { input.delayTo(upstream.getOutputStream()) }
             runCatching { upstream.shutdownOutput() }
             back.join(1000)
         }
     }
 
+    private fun InputStream.delayTo(out: OutputStream) {
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val size = read(buffer)
+            if (size < 0) return
+            if (latencyMs > 0) Thread.sleep(latencyMs)
+            out.write(buffer, 0, size)
+        }
+    }
+
     // endregion
+
+    /** Closes all open connections. */
+    fun disconnect() = sockets.filterIsInstance<Socket>().forEach { runCatching { it.close() } }
 
     // region Servers
 
@@ -161,6 +257,8 @@ internal class FakeNetwork : AutoCloseable {
                 path == "/dns-query" -> {
                     val query = input.readExactly(headers.getValue("content-length").toInt())
                     secureLookups.incrementAndGet()
+                    if (secureDnsDown) return
+                    if (secureDnsSilent) Thread.sleep(60_000)
                     respond("200 OK", dnsAnswer(query))
                 }
 
@@ -198,9 +296,10 @@ internal class FakeNetwork : AutoCloseable {
         answer[2] = 0x81.toByte()
         answer[3] = if (known) 0x80.toByte() else 0x83.toByte()
         if (!known) return answer
-        answer[7] = 1
-        val record = byteArrayOf(0xc0.toByte(), 12, 0, 1, 0, 1, 0, 0, 1, 0x2c, 0, 4, 127, 0, 0, 1)
-        return answer + record
+        val addresses = addresses()
+        answer[7] = addresses.size.toByte()
+        val head = byteArrayOf(0xc0.toByte(), 12, 0, 1, 0, 1, 0, 0, 1, 0x2c, 0, 4)
+        return addresses.fold(answer) { all, address -> all + head + address.address }
     }
 
     // endregion
@@ -219,7 +318,7 @@ internal class FakeNetwork : AutoCloseable {
         private fun keyStore(name: String): KeyStore = synchronized(keys) {
             keys.getOrPut(name) {
                 val file = File(directory, "$name.p12").apply { deleteOnExit() }
-                val names = HOSTS.joinToString(",") { "dns:$it" } + ",ip:$LOCALHOST"
+                val names = HOSTS.joinToString(",") { "dns:$it" } + ",ip:$DNS_SERVER"
                 val process = ProcessBuilder(
                     File(System.getProperty("java.home"), "bin/keytool").path,
                     "-genkeypair", "-alias", name, "-keyalg", "EC", "-dname", "CN=$name", "-ext", "san=$names",

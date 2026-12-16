@@ -16,104 +16,7 @@ import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 
 /** The whole engine, with real connections through a [FakeNetwork]. */
-class NetworkEngineTest {
-    private val network = FakeNetwork()
-    private val directory = Files.createTempDirectory("veylcord-network").toFile()
-    private val engines = mutableListOf<NetworkEngine>()
-    private val closeables = mutableListOf<AutoCloseable>()
-    private val logs = CopyOnWriteArrayList<String>()
-    private val desync = Desync(SocketTuning.None) { _, _ -> error("Can't be used here") }
-
-    @AfterTest
-    fun cleanup() {
-        closeables.forEach { it.close() }
-        engines.forEach { it.stop() }
-        network.close()
-        directory.deleteRecursively()
-    }
-
-    private fun store() = NetworkStore(
-        FileSystem.SYSTEM,
-        directory.toOkioPath() / "network.json",
-        directory.toOkioPath() / "profiles.json",
-        onError = { throw it },
-    )
-
-    /** A new engine in the same installation. [consent] is what the user said in the past. */
-    private fun engine(consent: Consent? = null, secureDns: Boolean = true, timeoutMs: Int = 1_500): NetworkEngine {
-        val store = store()
-        if (consent != null) store.updateSettings { NetworkSettings(consent, secureDns) }
-        val workers = Workers()
-        val distances = Distances(SocketTuning.None, workers)
-        val desync = Desync(SocketTuning.None, distances)
-        val connector = TlsConnector(
-            desync, { network.clientSockets }, connectTimeoutMs = timeoutMs, readTimeoutMs = timeoutMs,
-        )
-        return NetworkEngine(
-            environment = network.environment,
-            store = store,
-            prober = Prober(connector, workers, DiscordEndpoints(API_HOST, cdnHost = CDN_HOST, port = network.port)),
-            secureDns = SecureDns(connector, workers, listOf(DnsServer("Fake", "127.0.0.1", network.port))),
-            distances = distances,
-            workers = workers,
-            strategies = Strategy.entries.filter(desync::supports),
-            log = EngineLog { _, message -> logs += message },
-            onStatus = { network.statuses += it },
-        ).also {
-            engines += it
-            it.setForeground(true)
-        }
-    }
-
-    private fun NetworkEngine.await(status: EngineStatus) {
-        val start = TimeSource.Monotonic.markNow()
-        while (report().status != status) {
-            if (start.elapsedNow() > 20.seconds) fail("Still ${report().status}: ${report().reason}\n$logs")
-            Thread.sleep(5)
-        }
-    }
-
-    private fun NetworkEngine.proxy(isOwnConnection: (Int, Int) -> Boolean = { _, _ -> true }): LocalProxy {
-        val workers = Workers().also { closeables += it }
-        return LocalProxy(this, desync, workers, isOwnConnection, answerTimeoutMs = 700).also {
-            closeables.add(0, it)
-            it.start()
-        }
-    }
-
-    /** Connects like an app that was told to use a proxy. */
-    private fun LocalProxy.request(host: String = API_HOST, path: String = "/"): Int {
-        val address = InetSocketAddress(LocalProxy.HOST, assertNotNull(port))
-        val raw = Socket(Proxy(Proxy.Type.HTTP, address)).apply {
-            soTimeout = 15_000
-            connect(InetSocketAddress.createUnresolved(host, network.port))
-        }
-        network.clientSockets.createSocket(raw, host, network.port, true).use {
-            it.getOutputStream().write("GET $path HTTP/1.1\r\n\r\n".toByteArray())
-            return it.getInputStream().read()
-        }
-    }
-
-    /** Connects like the app does, going through the same steps as the hooks. */
-    private fun NetworkEngine.connectLikeApp(): Int {
-        awaitReady()
-        val answer = runCatching { network.environment.systemLookup(API_HOST) }.getOrNull()
-        val addresses = lookup(API_HOST) ?: correctLookup(API_HOST, answer) ?: answer!!
-        val engine = this
-        val raw = object : Socket() {
-            override fun getOutputStream() = DesyncOutputStream(
-                super.getOutputStream(), this, desync, { engine.plan.strategy }, { engine.onClientHello(it) },
-            )
-
-            override fun getInputStream() = FirstReadInputStream(super.getInputStream(), engine::onFirstAnswer)
-        }
-        raw.connect(InetSocketAddress(addresses.first(), network.port))
-        network.clientSockets.createSocket(raw, API_HOST, network.port, true).use {
-            it.getOutputStream().write("GET / HTTP/1.1\r\n\r\n".toByteArray())
-            return it.getInputStream().read()
-        }
-    }
-
+internal class NetworkEngineTest : EngineTest() {
     @Test
     fun `leaves an open network alone`() {
         val engine = engine()
@@ -329,7 +232,7 @@ class NetworkEngineTest {
 
     @Test
     fun `holds connections back until there is a result, but not for long`() {
-        network.filtering = Filtering.DROP_BY_RECORD
+        network.lost.set(1_000)
         val engine = engine(Consent.GRANTED, timeoutMs = 60_000)
         // Not started: nothing to wait for.
         engine.awaitReady()
@@ -439,27 +342,33 @@ class NetworkEngineTest {
         val proxy = engine.proxy()
         network.filtering = Filtering.RESET_BY_HANDSHAKE
         assertFailsWith<IOException> { proxy.request() }
-        assertEquals(1 + Strategy.FALLBACKS.count(desync::supports), network.blockedConnections.get())
+        assertEquals(engine.strategiesFor(API_HOST).size, network.blockedConnections.get())
         assertEquals(1, engine.report().failedConnections)
         // Not even a connection.
         assertFailsWith<IOException> { proxy.request("unknown.test") }
     }
 
     @Test
-    fun `an exception becomes the rule when there are many`() {
+    fun `an exception becomes the rule when the rule keeps failing`() {
         network.filtering = Filtering.RESET_BY_RECORD
         val engine = engine(Consent.GRANTED)
         engine.start()
         engine.await(EngineStatus.ACTIVE)
         assertEquals(Strategy.RECORD, engine.plan.strategy)
 
-        for (host in listOf("a.test", "a.test", "b.test")) engine.onFallback(host, Strategy.RECORD_SPLIT)
+        fun helped(host: String) = engine.onAnswer(host, Strategy.RECORD_SPLIT, setOf(Strategy.RECORD))
+        // Slower isn't worse.
+        repeat(5) { engine.onAnswer("a.test", Strategy.RECORD_SPLIT) }
+        assertEquals(Strategy.RECORD, engine.strategiesFor("a.test").first())
+
+        repeat(3) { helped("a.test") }
         assertEquals(Strategy.RECORD, engine.plan.strategy)
         assertEquals(Strategy.RECORD_SPLIT, engine.strategiesFor("a.test").first())
-        assertEquals(Strategy.RECORD, engine.strategiesFor("c.test").first())
-        engine.onFallback("c.test", Strategy.RECORD_SPLIT)
+        assertEquals(Strategy.RECORD, engine.strategiesFor("b.test").first())
+        helped("b.test")
         assertEquals(Strategy.RECORD_SPLIT, engine.plan.strategy)
         assertEquals(Strategy.RECORD_SPLIT.id, store().profile("home")?.strategy)
+        assertEquals(2, engine.report().retriedConnections)
         assertTrue(logs.none { ".test" in it }, "$logs")
     }
 
@@ -588,7 +497,9 @@ class NetworkStoreTest {
     }
 
     private fun store() = directory.toOkioPath().let {
-        NetworkStore(FileSystem.SYSTEM, it / "network.json", it / "profiles.json", errors::add)
+        NetworkStore(
+            FileSystem.SYSTEM, it / "network.json", it / "profiles.json", it / "addresses.json", onError = errors::add,
+        )
     }
 
     @Test
@@ -597,13 +508,11 @@ class NetworkStoreTest {
         store().run {
             updateSettings { it.copy(consent = Consent.GRANTED) }
             for (i in 1..20) saveProfile("$i", profile)
-            saveProfile("20", null)
         }
         store().run {
             assertEquals(NetworkSettings(Consent.GRANTED), settings)
             assertNull(profile("1"))
-            assertNull(profile("20"))
-            assertEquals(profile, profile("19"))
+            assertEquals(profile, profile("20"))
         }
         assertTrue(errors.isEmpty())
     }

@@ -21,6 +21,15 @@ It does on an unrooted phone what GoodbyeDPI does on Windows, in the way that [B
 
 **Veylcord 1.5 and older only hooked `java.net.Socket`.** Cronet and Rust never use it, so most of Discord's connections went out unchanged, and the engine could not work where it was needed. That is why connections go through a proxy since 1.6.
 
+**Veylcord 1.6 was slow, and gave up too easily.** Since 1.7, what worked before is in use from the first moment, and every connection helps itself. See [What made 1.6 slow](#what-made-16-slow).
+
+## What we know about the block in Turkey
+
+- The providers' DNS servers answer with the address of a block page (`195.175.254.2`) for Discord. [OONI's measurements](https://explorer.ooni.org/findings/267640924000) show that, and connections that are reset after the first message of the TLS handshake.
+- Providers differ. Users of similar tools report that split TLS records are enough at Türk Telekom, and that decoys with a short life (5 or 6 hops) work at Superonline. We have not measured that ourselves.
+
+So both are needed: secure DNS, and a method for the ClientHello.
+
 ## Why it works this way
 
 | Option | Result |
@@ -41,14 +50,21 @@ Android asks for no permission here, because the engine uses none beyond what Di
 Application.attachBaseContext
   NetworkSupport tweak: installs the hooks, starts the engine
     Turned on before: starts the proxy, and points the network stacks to it
-    Known network: apply what worked last time, then check it in the background
-    Direct check works: status Disabled, connections are passed on as they are
-    Direct check is blocked: ask the user once (status: Permission Required)
-      Allowed: start the proxy, try methods until one passes the checks (status Active)
-      Nothing works: status Unsupported Network
+    Something worked on this network before, or on the last one that needed help:
+      in use right away, checked in the background
+    Nothing worked anywhere yet: the first connections wait for the first method that gets through
+    Not asked yet: check the direct way. If it's blocked, ask the user once (status: Permission Required)
 ```
 
-The first connections of the app wait for the first result, for 5 seconds at most. They never wait on the main thread, on a known network, or while the question is open.
+**What worked before is in use from the first moment.** On a new network, that is what worked on the last one that needed help. Blocks are often the same everywhere, and a network without a block lets it through as well. The check that follows finds out whether it's needed there.
+
+**A search tries all methods nearly at once.** They start 0.15 seconds apart, or as soon as the one before fails. The direct way gets a head start of 0.5 seconds. Where it's known to be blocked, it comes last instead. The first method that gets a secure connection to Discord is in use from then on, while the rest of the checks still run. Each attempt uses another one of Discord's addresses, so a filter that blocks an address for a while doesn't spoil the others.
+
+**Every connection helps itself.** See [What the proxy does](#what-the-proxy-does). So a method that stops working doesn't have to wait for the next check.
+
+**Failures don't make it forget.** If nothing works for a moment, the last plan stays in use, and the engine tries again after 2 seconds, then 4, and so on.
+
+Connections only wait if the user turned the engine on and no network needed help before, for 5 seconds at most. They never wait on the main thread, or without the user's consent.
 
 A check passes only if all of this happens, with valid certificates:
 
@@ -56,7 +72,7 @@ A check passes only if all of this happens, with valid certificates:
 2. The Gateway address from that answer opens a WebSocket and sends its Hello.
 3. The CDN answers.
 
-The checks send no account data. The host names in `DiscordEndpoints` are for checks only. They do not decide which connections the engine handles.
+The checks send no account data. The engine handles the app's connections to other servers too. The names in `DiscordEndpoints` are for the checks, for the addresses that it saves, and for one difference: connections to others' servers also try the direct way if the method in use fails, as a few servers don't understand split records.
 
 ### How the network stacks find the proxy
 
@@ -72,15 +88,19 @@ If the device or a VPN already has a proxy, the engine leaves it in charge and o
 
 ### What the proxy does
 
-1. It reads the `CONNECT` request, looks up the host, and connects. If there are several addresses, the first one that answers wins.
+1. It reads the `CONNECT` request, looks up the host, and connects. If there are several addresses, the first one that answers wins. If none does within 1.5 seconds, it also asks secure DNS, and tries those addresses next to the first ones.
 2. It reads the app's ClientHello and sends it with the method in use.
-3. If the server does not answer within 3 seconds, or the connection is reset, it connects again and tries `record-split`, `record-disorder`, and `record-fake`. The app does not notice, because nothing is lost before the server's first answer.
-4. It remembers what worked for that host until the network changes. If three hosts need the same other method, that method becomes the one in use.
-5. Everything after the ClientHello is passed on as it is. It is encrypted, and the proxy has no key.
+3. If the connection fails, or there's no answer in the time that four round trips take (between 0.5 and 3 seconds), the next attempt starts on a new connection: with the method that did best after the first, then the first one again in case something just got lost, then others. They use the addresses from secure DNS, if those arrive within a second. The earlier attempts go on. The first answer wins, and the rest is closed (`Dialer.kt`).
+4. The engine learns from that (`Ranking.kt`). It remembers what worked for a host until the network changes. If the method in use keeps failing where another one works, that one takes its place.
+5. Everything after the ClientHello is sent once, and passed on as it is. It is encrypted, and the proxy has no key.
+
+A ClientHello has no effect on the server until the handshake is done, so it can be sent more than once. The app only ever sees one connection.
+
+With a decoy, the proxy also checks that the server answered the real ClientHello. Since TLS 1.3, servers repeat the session ID from it. If the decoy got through to the server, the next attempt starts.
 
 ### Methods
 
-`Strategy.kt` lists them. They are tried in this order, each 0.6 seconds after the one before, and the first that passes wins.
+`Strategy.kt` lists them. A search starts them in this order, after those that are known to work on this network.
 
 | ID | What it does |
 | --- | --- |
@@ -102,23 +122,31 @@ The server's TLS stack gets the same handshake every time. TLS allows split reco
 2. After 50 ms, the engine writes the real ClientHello over the decoy in that file, and lifts the limit.
 3. The server never confirms the decoy, so the system sends the same memory again. By now, it has the real ClientHello.
 
-The decoy has to get past the filter, but not to the server. `Distances.kt` finds out how far away the server is. It opens connections with different limits and takes the lowest one that gets through.
+The decoy has to get past the filter, but not to the server. `Distances.kt` finds out how far away the server is. It opens connections with different limits and takes the lowest one that gets through, which takes about as long as three connections. The result counts for all servers in the same network, and nearly all of Discord's are.
 
-Some filters block a server completely for a while after they have seen a name they don't like. After a search without a result, every other retry therefore skips the direct check and starts with the last method in the list.
+Some filters block a server completely for a while after they have seen a name they don't like. After a search without a result, every other retry therefore starts with the last method in the list, and leaves more time between them.
 
 ### Secure DNS
 
-The engine compares the network's answer for Discord with one over DNS-over-HTTPS (RFC 8484). It only switches lookups over if they share no address, or if an answer is an address that no public server can have. After a switch, all host names that Discord's process looks up go to Cloudflare, Google, or AdGuard (unfiltered). The question to the user says so, and the settings have a switch for it. Quad9 is not on the list because it dropped HTTP/1.1.
+The engine compares the network's answer for Discord with what it knows, and with one over DNS-over-HTTPS (RFC 8484) if that's different. It switches lookups over if they share no address, or if an answer is an address that no public server can have. If the network gives no answer at all, that may just be a bad moment, so the next start compares them again. After a switch, all host names that Discord's process looks up go to Cloudflare, Google, or AdGuard (unfiltered). On a new network, this can be the case until the first check is done. The question to the user says so, and the settings have a switch for it. Quad9 is not on the list because it dropped HTTP/1.1.
+
+- **Speed:** The connection to the DNS server stays open for 30 seconds, so most lookups take one round trip. Answers are used again right away, and renewed in the background when they are outdated.
+- **After a restart:** The addresses of Discord's own servers are saved, so there's no lookup to wait for. Names of other servers never are.
+- **If no DNS server can be reached:** `DiscordEndpoints` has the addresses of Discord's main servers. If they change some day, connections to them fail, and lookups still work.
+
+A wrong address can't do harm, as only the real server has a certificate for the name.
 
 ### Lifecycle
 
 - One engine per process, and only in Discord's main process.
-- A change of networks triggers a new check, 0.7 seconds after the last event.
-- Three failed connections in a row trigger a new check, at most every 30 seconds, then less and less often.
-- A failed result is retried after 30 seconds, then up to every 5 minutes, six times.
-- In the background, only the first check after a start runs. A change of networks only switches to the profile for that network.
-- While active, the engine tries the direct way again once a day, as part of a normal check. If that works, it turns itself off.
+- A change of networks switches to the plan for the new one, 0.25 seconds after the last event, and triggers a check. If Android only finds out more about the same network, nothing happens.
+- Mobile networks are told apart by their carrier. Their addresses change with every connection, so 1.6 took each for a new network.
+- Three failed connections to Discord in a row trigger a new check. So does a direct connection that starts to need help, or an address that turns out to be wrong. That happens at most every 5 seconds, then less and less often.
+- A failed result is retried after 2 seconds, then less and less often, up to every 5 minutes, for as long as the app is open. That includes being offline, as Android also says that while it holds the app back to save power. The plan stays the same then.
+- In the background, only the first check after a start runs. A change of networks only switches the plan.
+- While active, the engine tries the direct way again once a week, after a normal check. It doesn't if the network's DNS is still wrong, so the filter gets to see nothing. If the direct way works, the engine turns itself off.
 - When the user turns the engine off, new connections are direct again. The proxy keeps running for open connections, and for Rust until the next start. It passes them on as they are.
+- If the proxy couldn't start, it tries again with the next result. Rust only uses it after the next start of the app.
 - `NetworkEngine.stop()` cancels all work, ends all threads, and leaves connections alone.
 
 ### Status
@@ -139,13 +167,15 @@ Users find it in **Settings > Veylcord > Network**. Without a login, hold two fi
 | Path | Content |
 | --- | --- |
 | `android/src/main/kotlin/app/veylcord/xposed/network/engine/` | The engine. Plain Kotlin without Android or Xposed, so unit tests can run it. |
-| `.../engine/LocalProxy.kt` | The proxy. |
+| `.../engine/LocalProxy.kt`, `Dialer.kt` | The proxy, and how it gets each connection through. |
+| `.../engine/Ranking.kt` | What works on the current network. |
 | `.../engine/Strategy.kt`, `SocketStreams.kt`, `Decoy.kt`, `Distances.kt` | The methods, and how they are sent. |
 | `android/src/main/kotlin/app/veylcord/xposed/network/` | Proxy settings, hooks, system calls, dialogs, the device's network, the app's lifecycle. |
 | `android/src/main/kotlin/app/veylcord/xposed/tweaks/NetworkSupport.kt` | Entry point and bridge methods (`veylcord.network.*`). |
 | `bundle/src/plugins/start/settings/` | Settings screen (`VeylcordNetworkSettingScreen.tsx`, `network.ts`). |
 | `files/veylcord/network.json` (device) | The user's choices. |
 | `cache/veylcord/network-profiles.json` (device) | What worked on the last 16 networks, by a hash of the network's traits. |
+| `cache/veylcord/network-addresses.json` (device) | Addresses of Discord's servers. |
 
 ## Security
 
@@ -191,21 +221,37 @@ The engine is part of the normal build. It needs no NDK and no new dependency.
 
 ### Results so far
 
-Tested on December 16, 2026, on a Windows computer with a direct connection to Discord:
+Tested on December 17, 2026, on a Windows computer with a direct connection to Discord:
 
 | Test | Result |
 | --- | --- |
-| Unit tests of the engine and the proxy | Passed, 56 of them. The whole module has 105 |
-| Chrome through the proxy, to the real Discord: API, CDN, Gateway WebSocket. Chrome has the same network stack as Cronet | Passed with `record`, `split`, `record-split`, and `record-urgent`, and with secure DNS |
-| curl through the proxy, to the real Discord | Passed |
+| Unit tests of the engine and the proxy | Passed, 100 of them. The whole module has 149 |
+| Chrome through the proxy, to the real Discord: API, CDN, Gateway WebSocket. Chrome has the same network stack as Cronet | Passed with `record`, `split`, `record-split`, and with secure DNS while the system's lookups lead nowhere |
+| curl through the proxy, to the real Discord | Passed, also with `record-urgent` |
 | Filter that resets or drops connections by server name (simulated) | The engine got through. The proxy also did when the filter appeared later |
-| Filter that puts everything back together (simulated) | The engine reported Unsupported Network |
-| Wrong DNS answers (simulated) | The engine switched to secure DNS |
-| Servers with a wrong or self-signed certificate | Refused |
+| Filter that also blocks an address for good after it has seen a name (simulated) | The engine got through by another address |
+| Filter that puts everything back together (simulated) | The engine reported Unsupported Network, and recovered once the filter was gone |
+| Wrong DNS answers, also without any DNS server to ask (simulated) | The engine used secure DNS, or the addresses that it knows |
+| 200 connections, where about 30% of the attempts get lost (simulated) | All got an answer, half of them within 0.7 seconds, and the slowest after 1.7 |
+| Servers with a wrong, expired, or self-signed certificate | Refused |
+
+### What made 1.6 slow
+
+On networks like those in Turkey, 1.6 took very long to connect, or never did. `ReliabilityTest` runs the engine on a simulated network of that kind, with a round trip of 60 ms. Time until Discord's first connection got an answer:
+
+| Situation | 1.6 | 1.7 |
+| --- | --- | --- |
+| Very first start | 36.4 s | 0.9 s |
+| Next start on the same network | 0.7 s | 0.35 s |
+| Mobile data, with new addresses | 36.4 s | 0.35 s |
+| The first connections of a start get lost | 282 s | 1.4 s |
+| The method in use gets no answers anymore | 3.7 s | 0.9 s |
+
+The causes were: the first connections were let go after 5 seconds without help, and hung at the block page. Each mobile connection looked like a new network. A single failed check threw away what worked. Each connection tried its methods one after another, 3 seconds each. Each lookup made a new connection to the DNS server. These are measurements on a computer. Nobody has measured 1.7 on a phone yet.
 
 **Not tested yet:**
 
-- Anything on an Android device. That includes how Cronet and Rust pick up the proxy, the check for the app's own connections, and Android's TLS library.
+- 1.7 on an Android device. 1.6 ran on one, where it connected late, or not at all.
 - `disorder` and `fake` methods. They need a Linux kernel and real hops, so they only run on a device. The engine uses a method only after it passed the checks on that network.
 - A network that really blocks Discord, battery use, and IPv6.
 

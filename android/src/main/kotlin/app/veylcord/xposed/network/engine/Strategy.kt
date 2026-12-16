@@ -145,7 +145,7 @@ internal enum class Strategy(
     companion object {
         private const val RECORD_HEADER = 5
 
-        /** What to try for a single connection that the usual strategy didn't get through, each in a different way. */
+        /** The most different ones, for when nothing is known about what else works. */
         val FALLBACKS = listOf(RECORD_SPLIT, RECORD_DISORDER, RECORD_FAKE)
 
         fun of(id: String?): Strategy? = entries.find { it.id == id }

@@ -110,18 +110,28 @@ export default function VeylcordNetworkSettingScreen() {
                             label="Network"
                             value={report.network ?? 'None'}
                         />
-                        <InfoRow label="Method" value={report.strategy} />
+                        <InfoRow
+                            label="Method"
+                            subLabel={
+                                report.alternatives.length
+                                    ? `Also works here: ${report.alternatives.join(', ')}`
+                                    : undefined
+                            }
+                            value={report.strategy}
+                        />
                         <InfoRow
                             label="DNS"
                             value={report.dnsServer ?? 'System'}
                         />
                         <InfoRow
-                            label="Initialization"
-                            value={
-                                report.initDurationMs === null
-                                    ? 'Running'
-                                    : `${report.initDurationMs} ms`
-                            }
+                            label="First connection"
+                            subLabel="From the start until a server answered"
+                            value={formatDuration(report.firstConnectionMs)}
+                        />
+                        <InfoRow
+                            label="First check"
+                            subLabel="Discord only waits for it if nothing is known yet"
+                            value={formatDuration(report.initDurationMs)}
                         />
                         <InfoRow
                             label="App proxy"
@@ -245,6 +255,10 @@ function InfoRow({
             }
         />
     )
+}
+
+function formatDuration(duration: number | null) {
+    return duration === null ? 'None yet' : `${duration} ms`
 }
 
 function formatTime(time: number | null) {

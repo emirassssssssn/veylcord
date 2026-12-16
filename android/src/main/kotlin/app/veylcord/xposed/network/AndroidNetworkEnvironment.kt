@@ -7,8 +7,11 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import app.veylcord.xposed.network.engine.NetworkEnvironment
 import app.veylcord.xposed.network.engine.NetworkState
+import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import okio.ByteString.Companion.encodeUtf8
@@ -16,6 +19,7 @@ import okio.ByteString.Companion.encodeUtf8
 /** Reads the device's network through the host app's `ACCESS_NETWORK_STATE` permission. */
 internal class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
     private val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    private val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
 
     override fun currentNetwork(): NetworkState = try {
         val network = connectivity.activeNetwork
@@ -31,22 +35,43 @@ internal class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment 
         val name = when {
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile data"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> MOBILE_DATA
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
             else -> "Other"
         }
         val gateways = link?.routes.orEmpty().filter { it.isDefaultRoute }
-        // Enough to tell networks apart most of the time. Mixing two up costs a check, and nothing else.
-        val traits = listOf(name) + (gateways.map { "${it.gateway}" } + link?.dnsServers.orEmpty().map { "$it" }).sorted()
+        val traits =
+            if (name == MOBILE_DATA) listOf(carrier())
+            else traits(gateways.mapNotNull { it.gateway }, link?.dnsServers.orEmpty())
 
         return NetworkState(
-            id = traits.joinToString("|").encodeUtf8().sha256().hex().take(16),
+            id = (listOf(name) + traits).joinToString("|").encodeUtf8().sha256().hex().take(16),
             name = name,
             online = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
             validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
             captivePortal = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL),
             ipv6 = gateways.any { it.destination.address is Inet6Address },
         )
+    }
+
+    /**
+     * Enough to tell networks apart most of the time. Mixing two up costs a check, and nothing else.
+     *
+     * Only IPv4 addresses count if there are any. IPv6 ones arrive later than those, and can change all the time, so the
+     * same network would look like a new one.
+     */
+    private fun traits(gateways: List<InetAddress>, dnsServers: List<InetAddress>): List<String> {
+        fun List<InetAddress>.stable() = filterIsInstance<Inet4Address>().ifEmpty { this }.map { "$it" }.sorted()
+        return gateways.stable() + dnsServers.stable()
+    }
+
+    /** Mobile networks give out new addresses with every connection, so only the carrier tells them apart. */
+    private fun carrier(): String = try {
+        val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
+        telephony?.createForSubscriptionId(subscription)?.networkOperator.orEmpty()
+    } catch (_: RuntimeException) {
+        // Not every device has one, and some builds want a permission for it.
+        ""
     }
 
     override fun systemLookup(host: String): List<InetAddress> {
@@ -74,11 +99,15 @@ internal class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment 
             override fun onLost(network: Network) = schedule()
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = schedule()
             override fun onLinkPropertiesChanged(network: Network, link: LinkProperties) = schedule()
+
+            // While the system holds the app back to save power, it says that there's no network. Since Android 10.
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) = schedule()
         })
     }
 
     companion object {
-        private const val SETTLE_MS = 700L
+        private const val MOBILE_DATA = "Mobile data"
+        private const val SETTLE_MS = 250L
 
         /** Set while the engine itself asks the system's resolver, which has to be left alone then. */
         val engineLookup = ThreadLocal<Boolean>()

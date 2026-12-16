@@ -54,7 +54,8 @@ internal class ProxySettings(private val context: Context, private val log: Logg
         // The system resets the properties when the device's proxy changes, and Chromium does the same with its own.
         val reset = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                handler.postDelayed(::update, SETTLE_MS)
+                // The others get to know about the same change before or after this, so once isn't enough.
+                for (delay in RESET_MS) handler.postDelayed(::renew, delay)
             }
         }
         context.registerReceiver(reset, IntentFilter(Proxy.PROXY_CHANGE_ACTION))
@@ -108,6 +109,12 @@ internal class ProxySettings(private val context: Context, private val log: Logg
         }
     }
 
+    /** Sets everything again, whether or not it looks like something else changed it. */
+    private fun renew() {
+        if (status == ProxyStatus.ON) status = ProxyStatus.OFF
+        update()
+    }
+
     private fun hasOtherProxy(ours: Boolean): Boolean {
         if (!ours && !System.getProperty(HOST_PROPERTY).isNullOrEmpty()) return true
         return connectivity.defaultProxy != null
@@ -138,6 +145,6 @@ internal class ProxySettings(private val context: Context, private val log: Logg
         const val PORT_PROPERTY = "https.proxyPort"
         val VARIABLES = listOf("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy")
 
-        const val SETTLE_MS = 1_000L
+        val RESET_MS = listOf(0L, 1_000L)
     }
 }

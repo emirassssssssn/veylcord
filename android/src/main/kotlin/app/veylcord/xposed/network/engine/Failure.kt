@@ -41,8 +41,8 @@ internal fun handshakeFailure(error: Throwable): Failure {
     }
 }
 
-/** Lets another thread abort blocking network calls by closing what they're blocked on. */
-internal class Cancellation {
+/** Lets another thread abort blocking network calls by closing what they're blocked on. Can be part of a bigger one. */
+internal class Cancellation : AutoCloseable {
     private val open = mutableSetOf<AutoCloseable>()
 
     @Volatile
@@ -79,4 +79,6 @@ internal class Cancellation {
         }
         resources.forEach { runCatching { it.close() } }
     }
+
+    override fun close() = cancel()
 }

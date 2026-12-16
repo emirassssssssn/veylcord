@@ -3,6 +3,7 @@ package app.veylcord.xposed.network
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Int64Ref
 import android.system.Os
@@ -109,25 +110,47 @@ internal object AndroidSocketTuning : SocketTuning {
         }
     }
 
-    /** Whether the connection from this port on the device to the [proxyPort] comes from this process. */
-    fun isOwnConnection(port: Int, proxyPort: Int): Boolean = File(DESCRIPTORS).list().orEmpty().any { name ->
-        try {
-            if (!Os.readlink("$DESCRIPTORS/$name").startsWith("socket:")) return@any false
-            ParcelFileDescriptor.fromFd(name.toInt()).use {
-                val local = Os.getsockname(it.fileDescriptor) as? InetSocketAddress
-                if (local?.port != port) return@any false
-                val remote = Os.getpeername(it.fileDescriptor) as? InetSocketAddress
-                remote?.port == proxyPort && remote.address.isLoopbackAddress
-            }
-        } catch (_: ErrnoException) {
-            // Closed in the meantime, or not connected.
-            false
-        } catch (_: IOException) {
-            false
+    /** Ports of this process that were connected to the proxy when it last looked. Each is only good for one answer. */
+    private val ownPorts = mutableSetOf<Int>()
+    private var ownPortsAt = 0L
+
+    /**
+     * Whether the connection from this port on the device to the [proxyPort] comes from this process.
+     *
+     * Looking through all of the process's descriptors takes a while, and the app opens many connections at once. So each
+     * look finds all of them, and the ones that were waiting for it don't have to look again.
+     */
+    @Synchronized
+    fun isOwnConnection(port: Int, proxyPort: Int): Boolean {
+        // After that, a port may belong to someone else.
+        if (SystemClock.elapsedRealtime() - ownPortsAt > OWN_PORTS_MS) ownPorts.clear()
+        if (ownPorts.remove(port)) return true
+
+        ownPorts.clear()
+        File(DESCRIPTORS).list().orEmpty().mapNotNullTo(ownPorts) { portConnectedTo(proxyPort, it) }
+        // Not before, as on a slow device, it would be outdated already.
+        ownPortsAt = SystemClock.elapsedRealtime()
+        return ownPorts.remove(port)
+    }
+
+    private fun portConnectedTo(proxyPort: Int, descriptor: String): Int? = try {
+        if (!Os.readlink("$DESCRIPTORS/$descriptor").startsWith("socket:")) null
+        else ParcelFileDescriptor.fromFd(descriptor.toInt()).use {
+            val local = Os.getsockname(it.fileDescriptor) as? InetSocketAddress
+            // Most aren't connected to anything on this device, and asking those for the other end costs an exception.
+            if (local?.address?.isLoopbackAddress != true || local.port == proxyPort) return null
+            val remote = Os.getpeername(it.fileDescriptor) as? InetSocketAddress
+            local.port.takeIf { remote?.port == proxyPort && remote.address.isLoopbackAddress }
         }
+    } catch (_: ErrnoException) {
+        // Closed in the meantime, or not connected.
+        null
+    } catch (_: IOException) {
+        null
     }
 
     private const val DESCRIPTORS = "/proc/self/fd"
+    private const val OWN_PORTS_MS = 500L
 }
 
 /**

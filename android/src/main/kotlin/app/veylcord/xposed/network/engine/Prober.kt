@@ -16,17 +16,35 @@ import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
 
 /**
- * What the checks connect to.
+ * What the checks connect to, and what is known about Discord's servers.
  *
- * Only checks use these names. Which connections the engine handles never depends on a list of hosts or addresses, and
- * the Gateway's host comes from Discord's own answer.
+ * The engine handles the app's other connections too, so these names don't limit what it helps with. The checks get the
+ * Gateway's host from Discord's own answer.
  */
 internal class DiscordEndpoints(
     val apiHost: String = "discord.com",
     val gatewayPath: String = "/api/v10/gateway",
     val cdnHost: String = "cdn.discordapp.com",
     val port: Int = 443,
-)
+    private val domains: List<String> =
+        listOf("discord.com", "discord.gg", "discord.media", "discordapp.com", "discordapp.net"),
+    /**
+     * Addresses to start with until a DNS server has answered, as of December 2026. They are the same everywhere and
+     * haven't changed for years. If they do, connections to them fail, and the lookup that's already running helps.
+     */
+    val addresses: Map<String, List<String>> = mapOf(
+        "discord.com" to cloudflare("128.233", "135.232", "136.232", "137.232", "138.232"),
+        "gateway.discord.gg" to cloudflare("130.234", "133.234", "134.234", "135.234", "136.234"),
+        "cdn.discordapp.com" to cloudflare("129.233", "130.233", "133.233", "134.233", "135.233"),
+        "media.discordapp.net" to cloudflare("128.232", "129.232", "130.232", "133.232", "134.232"),
+    ),
+) {
+    fun isDiscord(host: String) = domains.any { host == it || host.endsWith(".$it") }
+
+    private companion object {
+        fun cloudflare(vararg addresses: String) = addresses.map { "162.159.$it" }
+    }
+}
 
 /** How one check went. */
 internal class Check(val failure: ConnectionException?, val durationMs: Long, val detail: String? = null) {
@@ -63,9 +81,15 @@ internal class Prober(
 ) {
     val apiHost get() = endpoints.apiHost
 
+    fun isDiscord(host: String) = endpoints.isDiscord(host)
+
+    /**
+     * @param onSecured Called as soon as there is a secure connection to the API, which is long before all checks are done.
+     */
     fun probe(
         strategy: Strategy,
         cancellation: Cancellation,
+        onSecured: () -> Unit = {},
         resolve: (host: String) -> List<InetAddress>,
     ): ProbeResult {
         var apiAddresses = emptyList<InetAddress>()
@@ -75,12 +99,18 @@ internal class Prober(
         }
         if (!lookup.ok) return ProbeResult(strategy, lookup)
 
-        fun open(host: String, addresses: List<InetAddress>, port: Int = endpoints.port) =
-            connector.open(host, addresses, port, strategy, cancellation)
+        fun open(
+            host: String,
+            addresses: List<InetAddress>,
+            port: Int = endpoints.port,
+            control: Cancellation = cancellation,
+        ) = connector.open(host, addresses, port, strategy, control)
 
+        val cdnCancellation = cancellation.register(Cancellation())
         val cdn = workers.submit {
             check {
-                open(endpoints.cdnHost, resolve(endpoints.cdnHost)).use {
+                val addresses = resolve(endpoints.cdnHost)
+                open(endpoints.cdnHost, addresses, control = cdnCancellation).use {
                     "HTTP ${it.exchange("HEAD", endpoints.cdnHost, "/", headers()).status}"
                 }
             }
@@ -89,6 +119,7 @@ internal class Prober(
         var gatewayUrl: URI? = null
         val api = check {
             open(endpoints.apiHost, apiAddresses).use {
+                onSecured()
                 val response = it.exchange("GET", endpoints.apiHost, endpoints.gatewayPath, headers())
                 if (response.status != 200) {
                     throw ConnectionException(Failure.PROTOCOL, message = "The API answered with HTTP ${response.status}")
@@ -103,7 +134,12 @@ internal class Prober(
                 open(url.host, resolve(url.host), port).use { it.greetGateway(url.host) }
             }
         }
-        return ProbeResult(strategy, lookup, api, gateway, cdn.result())
+        if (gateway?.ok != true) {
+            // Nothing works without those, so there's no need to wait for the rest.
+            cdnCancellation.cancel()
+            return ProbeResult(strategy, lookup, api, gateway)
+        }
+        return ProbeResult(strategy, lookup, api, gateway, cdn.result().also { cancellation.release(cdnCancellation) })
     }
 
     private fun headers() = buildMap {

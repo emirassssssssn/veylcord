@@ -29,6 +29,7 @@ internal class NetworkController(dataDir: String, context: Context, private val 
         FileSystem.SYSTEM,
         settingsFile = File(dataDir, "${VeylcordConstants.FILES_DIR}/network.json").toOkioPath(),
         profilesFile = File(dataDir, "${VeylcordConstants.CACHE_DIR}/network-profiles.json").toOkioPath(),
+        addressesFile = File(dataDir, "${VeylcordConstants.CACHE_DIR}/network-addresses.json").toOkioPath(),
         onError = { log.w("Failed to access a file", it) },
     )
 
@@ -42,7 +43,7 @@ internal class NetworkController(dataDir: String, context: Context, private val 
         environment = environment,
         store = store,
         prober = Prober(connector, workers),
-        secureDns = SecureDns(connector, workers),
+        secureDns = SecureDns(connector, workers, addressBook = store),
         distances = distances,
         workers = workers,
         strategies = Strategy.entries.filter(desync::supports),
@@ -51,7 +52,7 @@ internal class NetworkController(dataDir: String, context: Context, private val 
         onStatus = { status -> handler.post { onStatus(status) } },
     )
 
-    private val proxy = LocalProxy(engine, desync, workers, AndroidSocketTuning::isOwnConnection)
+    private val proxy = LocalProxy(engine, Dialer(engine, desync, workers), workers, AndroidSocketTuning::isOwnConnection)
 
     private var startedActivities = 0
     private var resumed = WeakReference<Activity>(null)
@@ -63,12 +64,15 @@ internal class NetworkController(dataDir: String, context: Context, private val 
 
     /** Parts of the app set up their connections once, and did so before the engine was turned on. */
     private var needsRestart = false
+    private var startingProxy = false
 
     fun start(context: Context) {
         proxySettings.install()
         if (store.settings.consent == Consent.GRANTED) {
             TlsStack.preferStreams(log)
-            startProxy()?.let(proxySettings::applyToEnvironment)
+            val port = startProxy()
+            useProxy(port)
+            if (port != null) proxySettings.applyToEnvironment(port) else needsRestart = true
         } else {
             needsRestart = true
         }
@@ -89,7 +93,7 @@ internal class NetworkController(dataDir: String, context: Context, private val 
         TlsStack.preferStreams(log)
         awaitingResult = true
         engine.answerConsent(true)
-        handler.post { startProxy() }
+        handler.post(::startProxyLater)
     }
 
     /** The proxy keeps running for connections that are still open, but doesn't change anything anymore. */
@@ -101,15 +105,32 @@ internal class NetworkController(dataDir: String, context: Context, private val 
 
     private fun startProxy(): Int? = try {
         proxy.start()
-        proxy.port?.also(proxySettings::apply)
+        proxy.port
     } catch (e: IOException) {
         log.w("The proxy couldn't be started", e)
-        proxySettings.fail()
         null
     }
 
+    private fun useProxy(port: Int?) = if (port != null) proxySettings.apply(port) else proxySettings.fail()
+
+    /** Once the app runs, the main thread has better things to do than to wait for the proxy. */
+    private fun startProxyLater() {
+        if (startingProxy) return
+        startingProxy = true
+        workers.submit {
+            val port = startProxy()
+            handler.post {
+                startingProxy = false
+                // The user may have turned it off in the meantime.
+                if (store.settings.consent == Consent.GRANTED) useProxy(port)
+            }
+        }
+    }
+
     private fun onStatus(status: EngineStatus) {
-        proxySettings.update()
+        // Without the proxy, only a part of the app gets help. Whatever was in the way may be gone.
+        val retry = status != EngineStatus.INITIALIZING && proxySettings.status == ProxyStatus.FAILED
+        if (retry && store.settings.consent == Consent.GRANTED) startProxyLater() else proxySettings.update()
         if (status == EngineStatus.PERMISSION_REQUIRED) askConsent()
         if (status == EngineStatus.INITIALIZING || !awaitingResult) return
         awaitingResult = false
