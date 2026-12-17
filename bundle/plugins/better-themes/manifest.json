@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.better-themes",
+  "name": "Better Themes",
+  "description": "Change every color, size, font, icon, and part of Discord, with pages for all of it or with your own theme code. Only connects to sites for links and pictures that you choose.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "PaintPaletteIcon",
+  "version": "1.1.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
