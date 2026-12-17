@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.platform-indicators",
+  "name": "PlatformIndicators",
+  "description": "Adds platform indicators (desktop, mobile, web, console, VR) to users.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "LaptopPhoneIcon",
+  "version": "1.1.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
