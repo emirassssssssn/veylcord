@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.server-counter",
+  "name": "Server Counter",
+  "description": "Shows how many servers you are in, above your list of servers.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "ServerIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
