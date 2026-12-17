@@ -29,12 +29,11 @@ export default plugin<{ jsonStorage: Storage }>({
                 CounterPath,
                 ({ default: DiscordCounter }) => {
                     cleanup(
-                        insteadJSX(DiscordCounter, ([, props, key], jsx) =>
+                        insteadJSX(DiscordCounter, ([type, props, key], jsx) =>
                             jsx(
                                 Counter,
                                 {
-                                    DiscordCounter,
-                                    counterProps: props,
+                                    discordCounter: jsx(type, props),
                                     getLimit,
                                     jsonStorage,
                                 },

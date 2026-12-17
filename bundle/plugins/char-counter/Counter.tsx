@@ -1,9 +1,14 @@
 import { Design } from '@veylcord/discord/design'
-import { useImperativeHandle, useRef, useState } from 'react'
+import {
+    cloneElement,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from 'react'
 import { View } from 'react-native'
 import { describeLength, getColor } from './text'
 import type { PluginApi } from '@veylcord/plugins/types'
-import type { FC, Ref } from 'react'
+import type { ReactElement, Ref } from 'react'
 import type { Storage } from '.'
 
 /** The message box calls this after every change of the text. */
@@ -23,13 +28,11 @@ const Hidden = { position: 'absolute', display: 'none' } as const
 
 /** Takes the place of Discord's counter, which only shows up near the limit. */
 export default function Counter({
-    DiscordCounter,
-    counterProps,
+    discordCounter,
     getLimit,
     jsonStorage,
 }: {
-    DiscordCounter: FC<CounterProps>
-    counterProps: CounterProps
+    discordCounter: ReactElement<CounterProps>
     getLimit: () => number | undefined
     jsonStorage: PluginApi<{ jsonStorage: Storage }>['jsonStorage']
 }) {
@@ -38,7 +41,7 @@ export default function Counter({
     const discord = useRef<CounterHandle>(null)
 
     useImperativeHandle(
-        counterProps.ref,
+        discordCounter.props.ref,
         () => ({
             // Keeps what a later version of Discord may add
             ...discord.current,
@@ -54,7 +57,8 @@ export default function Counter({
 
     return (
         <>
-            <DiscordCounter {...counterProps} ref={discord} style={Hidden} />
+            {/* JSX would put this component in its place again, forever */}
+            {cloneElement(discordCounter, { ref: discord, style: Hidden })}
             {length > 0 && (
                 <View pointerEvents="none" style={TextPlace}>
                     <Design.Text

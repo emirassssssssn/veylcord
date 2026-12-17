@@ -5,7 +5,7 @@
   "description": "Shows how many characters your message has while you write it.",
   "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
   "icon": "LettersIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "veylcord.api": { "version": ">=1.1 <2" },
     "discord": { "version": "*" }
