@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.better-chatbox",
+  "name": "Better Chatbox",
+  "description": "Choose which buttons the chat bar has, also those of other plugins, add new ones, and change how the bar looks.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "KeyboardIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
