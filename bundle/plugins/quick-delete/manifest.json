@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.quick-delete",
+  "name": "Quick Delete",
+  "description": "Removes the confirmation when you delete a message. Deleted messages can't come back.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "TrashIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
