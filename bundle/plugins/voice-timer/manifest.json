@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "emirassn.voice-timer",
+  "name": "Voice Timer",
+  "description": "Shows how long you were in voice, and adds up the time on your phone.",
+  "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
+  "icon": "TimerIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
+  }
+}
