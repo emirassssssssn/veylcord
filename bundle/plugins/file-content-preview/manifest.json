@@ -5,16 +5,9 @@
   "description": "Allows you to preview the contents of text files in the app, with colors for code. Downloads the start of text files in your chats from Discord, and the rest when you open them.",
   "author": "emirassn <1237835085206650953> (https://discord.gg/D6HCcNKWEB \"Support Server\")",
   "icon": "FileIcon",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "dependencies": {
-    "veylcord.api": {
-      "version": ">=1.1 <2"
-    },
-    "discord": {
-      "version": "*"
-    }
-  },
-  "dist": {
-    "script": "index.js"
+    "veylcord.api": { "version": ">=1.1 <2" },
+    "discord": { "version": "*" }
   }
 }
